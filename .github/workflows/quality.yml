@@ -24,6 +24,7 @@ jobs:
         run: |
           node --check voyage.js
           node --check horizon.js
+          node --check atlas/atlas.js
           "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/impeccable" detect --json index.html > impeccable-source.json
       - name: Serve website and run real browser tests
         run: |
@@ -32,6 +33,9 @@ jobs:
           export AF_SCREENSHOTS=quality-screenshots
           export IMPECCABLE_BROWSER="$(node -p "require('$AF_QA_ROOT/node_modules/playwright').chromium.executablePath()")"
           node scripts/quality-audit.cjs
+          node scripts/atlas-audit.cjs
+          "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json atlas/index.html atlas/atlas.css > impeccable-atlas-source.json
+          "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json http://127.0.0.1:8770/atlas/ > impeccable-atlas-rendered.json
           "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json http://127.0.0.1:8770/ > impeccable-rendered.json
           CHROME_PATH="$IMPECCABLE_BROWSER" "$AF_QA_ROOT/node_modules/.bin/lighthouse" http://127.0.0.1:8770/ --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lighthouse.json
       - uses: actions/upload-artifact@v4
@@ -40,6 +44,7 @@ jobs:
           name: quality-evidence
           path: |
             quality-report.json
+            atlas-report.json
             quality-screenshots/
             impeccable-*.json
             lighthouse.json

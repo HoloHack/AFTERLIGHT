@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080b12">
+<title>The Distance Between | AFTERLIGHT</title><meta name="description" content="An interactive journey through the immense distances between Earth, the Moon, nearby stars and distant galaxies. Explore the logarithmic scale of light travel.">
+<link rel="icon" href="../favicon.svg"><link rel="canonical" href="https://holohack.github.io/AFTERLIGHT/atlas/"><link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<a class="skip" href="#controls">Skip to distance controls</a>
+<main class="world">
+<canvas id="space" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
+<header class="mast"><a class="brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="11" stroke="currentColor"/><ellipse cx="18" cy="18" rx="17" ry="7" transform="rotate(-36 18 18)" stroke="currentColor"/></svg>AFTERLIGHT</a><span class="edition">The distance between</span><a class="back" href="../index.html">Return to voyage</a></header>
+<section class="story" aria-labelledby="object">
+<h1 id="object">The Moon.</h1>
+<p class="eyebrow" id="chapter">01 / The neighbourhood</p>
+<p class="intro" id="description">The nearest world beyond our own. Its light reaches us just over a second after leaving its surface.</p>
+<div class="readout"><span id="landmarkNote">At this landmark</span><span>Light travel distance</span><strong id="distance">384,400 km</strong><span id="lightTime">1.28 seconds at light speed</span></div>
+</section>
+<aside class="orientation" aria-label="View orientation"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none"><circle cx="60" cy="60" r="43" stroke="currentColor" stroke-dasharray="1 5"/><circle cx="60" cy="60" r="31" stroke="currentColor"/><path d="M60 10v20m0 60v20M10 60h20m60 0h20" stroke="currentColor"/><circle cx="60" cy="60" r="3" fill="currentColor"/></svg><p>Drag to orbit the illustration</p><div class="orbitButtons"><button id="orbitLeft" class="quiet" aria-label="Rotate view left">Left</button><button id="orbitRight" class="quiet" aria-label="Rotate view right">Right</button></div><button id="reset" class="quiet">Reset view</button></aside>
+<section class="console" id="controls" aria-label="Cosmic distance controls">
+<div class="consolehead"><div><h2>Distance is time.</h2></div><button id="auto" class="play" aria-pressed="false">Play journey</button></div>
+<div class="range"><label for="scale">Logarithmic distance from Earth</label><input id="scale" type="range" min="0" max="1000" step="1" value="0"><div class="ticks" aria-hidden="true"><span>384 thousand km</span><span>2.5 million light-years</span></div></div>
+<nav id="destinations" aria-label="Distance landmarks"></nav>
+<div class="provenance"><span>Illustrative spatial reconstruction · logarithmic distance, not a physical flight path.</span><a href="https://science.nasa.gov/solar-system/cosmic-distances/" target="_blank" rel="noopener noreferrer">NASA distance reference</a></div>
+</section>
+<div class="sr" role="status" id="announce"></div>
+</main><script src="atlas.js" defer></script>
+</body>
+</html>

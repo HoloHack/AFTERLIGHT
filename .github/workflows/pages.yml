@@ -22,11 +22,12 @@ jobs:
       - name: Assemble site and local media
         run: |
           set -euo pipefail
-          mkdir -p public/laboratory public/genesis
+          mkdir -p public/laboratory public/genesis public/atlas
           cp index.html voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
           cp laboratory/index.html public/laboratory/
           python3 scripts/prepare-laboratory.py public/laboratory/index.html
           cp genesis/index.html public/genesis/
+          cp atlas/index.html atlas/atlas.css atlas/atlas.js public/atlas/
           bash scripts/build-media.sh public
           touch public/.nojekyll
           node --check public/horizon.js
