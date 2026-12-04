@@ -1,0 +1,46 @@
+name: AFTERLIGHT quality gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned audit tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/afterlight-qa"
+          npm install --prefix "$RUNNER_TEMP/afterlight-qa" --ignore-scripts --no-audit --no-fund impeccable@4.13.2 axe-core@4.10.3 playwright@1.63.0 lighthouse@13.7.0
+          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check source design and scripts
+        run: |
+          node --check voyage.js
+          node --check horizon.js
+          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/impeccable" detect --json index.html > impeccable-source.json
+      - name: Serve website and run real browser tests
+        run: |
+          python3 -m http.server 8770 --bind 127.0.0.1 > server.log 2>&1 &
+          export AF_QA_ROOT="$RUNNER_TEMP/afterlight-qa"
+          export AF_SCREENSHOTS=quality-screenshots
+          export IMPECCABLE_BROWSER="$(node -p "require('$AF_QA_ROOT/node_modules/playwright').chromium.executablePath()")"
+          node scripts/quality-audit.cjs
+          "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json http://127.0.0.1:8770/ > impeccable-rendered.json
+          CHROME_PATH="$IMPECCABLE_BROWSER" "$AF_QA_ROOT/node_modules/.bin/lighthouse" http://127.0.0.1:8770/ --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lighthouse.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-evidence
+          path: |
+            quality-report.json
+            quality-screenshots/
+            impeccable-*.json
+            lighthouse.json
+            server.log

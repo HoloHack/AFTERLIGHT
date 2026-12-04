@@ -14,3 +14,10 @@ for id in weic2205b potm2208a weic2209b; do
   ffprobe -v error -show_entries format=duration -of csv=p=0 "$out/assets/$id.mp4"
 done
 printf '%s\n' 'window.AF_MEDIA={weic2205a:"assets/weic2205a.jpg",saturn1:"assets/saturn1.jpg",weic2212a:"assets/weic2212a.jpg",potm2208a:"assets/potm2208a.jpg",weic2209a:"assets/weic2209a.jpg"};window.AF_FILMS={weic2205b:"assets/weic2205b.mp4",potm2208a:"assets/potm2208a.mp4",weic2209b:"assets/weic2209b.mp4"};' > "$out/media.js"
+
+# Ensure hosted first paint uses the cached image, not a redundant remote download.
+python3 - "$out/index.html" <<'PYMEDIA'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]);p.write_text(p.read_text().replace("https://cdn.esawebb.org/archives/images/screen/weic2205a.jpg","assets/weic2205a.jpg"))
+PYMEDIA
