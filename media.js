@@ -1,0 +1,1 @@
+(()=>{const base='https://cdn.esawebb.org/archives/';window.AF_MEDIA=Object.fromEntries(['weic2205a','saturn1','weic2212a','potm2208a','weic2209a'].map(id=>[id,base+'images/screen/'+id+'.jpg']));window.AF_FILMS=Object.fromEntries(['weic2205b','potm2208a','weic2209b'].map(id=>[id,base+'videos/hd_and_apple/'+id+'.m4v']));})();
