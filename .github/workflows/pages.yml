@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/laboratory public/genesis public/atlas
-          cp index.html voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
+          cp index.html cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
           cp laboratory/index.html public/laboratory/
           python3 scripts/prepare-laboratory.py public/laboratory/index.html
           cp genesis/index.html public/genesis/
@@ -32,6 +32,7 @@ jobs:
           touch public/.nojekyll
           node --check public/horizon.js
           node --check public/voyage.js
+          node --check public/cinema.js
           test -s public/assets/weic2205b.mp4
       - uses: actions/upload-pages-artifact@v3
         with:

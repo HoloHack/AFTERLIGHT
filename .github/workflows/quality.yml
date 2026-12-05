@@ -25,6 +25,7 @@ jobs:
           node --check voyage.js
           node --check horizon.js
           node --check atlas/atlas.js
+          node --check cinema.js
           "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/impeccable" detect --json index.html > impeccable-source.json
       - name: Serve website and run real browser tests
         run: |
@@ -34,6 +35,7 @@ jobs:
           export IMPECCABLE_BROWSER="$(node -p "require('$AF_QA_ROOT/node_modules/playwright').chromium.executablePath()")"
           node scripts/quality-audit.cjs
           node scripts/atlas-audit.cjs
+          node scripts/cinema-audit.cjs
           "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json atlas/index.html atlas/atlas.css > impeccable-atlas-source.json
           "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json http://127.0.0.1:8770/atlas/ > impeccable-atlas-rendered.json
           "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json http://127.0.0.1:8770/ > impeccable-rendered.json
@@ -45,6 +47,7 @@ jobs:
           path: |
             quality-report.json
             atlas-report.json
+            cinema-report.json
             quality-screenshots/
             impeccable-*.json
             lighthouse.json
