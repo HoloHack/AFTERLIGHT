@@ -22,3 +22,6 @@
 @media(prefers-reduced-motion:reduce){.cinema-media video{transition:none}}
 
 #cinema button:focus-visible,#cinema a:focus-visible{outline:2px solid var(--cinema-gold);outline-offset:4px}
+
+/* Preserve the full native film frame; never crop or zoom the video. */
+.cinema-media video{object-fit:contain;object-position:center;background:var(--cinema-bg)}

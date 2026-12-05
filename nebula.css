@@ -24,3 +24,5 @@
 .nebula-controls button:disabled{color:var(--nebula-muted);cursor:not-allowed}
 @media(max-width:650px){.nebula-world{min-height:max(800px,100svh);padding:16px;gap:16px}.nebula-copy{align-self:end;padding-top:220px;max-width:100%}.nebula-copy h2{font-size:clamp(54px,13vw,78px);margin-bottom:12px}.nebula-copy p{font-size:15px;margin:12px 0}.nebula-veil{background:linear-gradient(0deg,var(--nebula-bg) 22%,var(--nebula-fade) 43%,var(--nebula-clear) 78%)}.nebula-controls{padding:14px;gap:10px;border-radius:16px}.nebula-sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.nebula-sliders label{font-size:12px}.nebula-control-head h3{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#nebula *{animation:none!important;transition:none!important}}
+
+.nebula-navigation{display:flex;flex-wrap:wrap;gap:8px}.nebula-navigation button:last-child{margin-left:auto}
