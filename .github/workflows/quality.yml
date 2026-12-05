@@ -35,6 +35,7 @@ jobs:
           node --check atlas/atlas.js
           node --check cinema.js
           node --check earth/earth.js
+          node --check nebula.js
           "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/impeccable" detect --json index.html > impeccable-source.json
       - name: Serve website and run real browser tests
         run: |
@@ -45,6 +46,7 @@ jobs:
           node scripts/quality-audit.cjs
           node scripts/atlas-audit.cjs
           node scripts/cinema-audit.cjs
+          node scripts/nebula-audit.cjs
           bash scripts/build-earth.sh earth
           node scripts/earth-audit.cjs
           "$AF_QA_ROOT/node_modules/.bin/impeccable" detect --json earth/index.html earth/earth.css > impeccable-earth-source.json
@@ -62,6 +64,7 @@ jobs:
             atlas-report.json
             cinema-report.json
             earth-report.json
+            nebula-report.json
             quality-screenshots/
             impeccable-*.json
             lighthouse.json
