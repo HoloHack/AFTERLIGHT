@@ -1,0 +1,168 @@
+{
+  "states": 20,
+  "errors": [],
+  "details": [
+    {
+      "width": 1440,
+      "i": 0,
+      "title": "The Moon.",
+      "distance": "384,400 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "i": 1,
+      "title": "The Sun.",
+      "distance": "149,600,000 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "i": 2,
+      "title": "Proxima Centauri.",
+      "distance": "4.24 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "i": 3,
+      "title": "Galactic centre.",
+      "distance": "26,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "i": 4,
+      "title": "Andromeda.",
+      "distance": "2,500,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "i": 0,
+      "title": "The Moon.",
+      "distance": "384,400 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "i": 1,
+      "title": "The Sun.",
+      "distance": "149,600,000 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "i": 2,
+      "title": "Proxima Centauri.",
+      "distance": "4.24 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "i": 3,
+      "title": "Galactic centre.",
+      "distance": "26,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "i": 4,
+      "title": "Andromeda.",
+      "distance": "2,500,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "i": 0,
+      "title": "The Moon.",
+      "distance": "384,400 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "i": 1,
+      "title": "The Sun.",
+      "distance": "149,600,000 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "i": 2,
+      "title": "Proxima Centauri.",
+      "distance": "4.24 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "i": 3,
+      "title": "Galactic centre.",
+      "distance": "26,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "i": 4,
+      "title": "Andromeda.",
+      "distance": "2,500,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "i": 0,
+      "title": "The Moon.",
+      "distance": "384,400 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "i": 1,
+      "title": "The Sun.",
+      "distance": "149,600,000 km",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "i": 2,
+      "title": "Proxima Centauri.",
+      "distance": "4.24 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "i": 3,
+      "title": "Galactic centre.",
+      "distance": "26,000 light-years",
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "i": 4,
+      "title": "Andromeda.",
+      "distance": "2,500,000 light-years",
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "autoplay": "passed",
+  "orbitReset": "passed"
+}

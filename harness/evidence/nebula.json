@@ -1,0 +1,36 @@
+{
+  "states": 5,
+  "rows": [
+    {
+      "width": 1440,
+      "mode": "Live volume · emission and absorption",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "mode": "Live volume · emission and absorption",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "mode": "Live volume · emission and absorption",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "mode": "Live volume · emission and absorption",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "mode": "Static reference · real Webb observation",
+      "violations": [],
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

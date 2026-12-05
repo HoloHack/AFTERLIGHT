@@ -1,0 +1,208 @@
+{
+  "result": {
+    "states": 33,
+    "violations": [],
+    "overflow": [],
+    "errors": []
+  },
+  "states": [
+    {
+      "width": 1440,
+      "state": "chapter-0",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-1",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-2",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-3",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-4",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-5",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "chapter-6",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "mapOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "journalOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "detailsOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "state": "film",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-0",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-1",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-2",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-3",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-4",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-5",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "chapter-6",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "mapOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "journalOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "detailsOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "state": "film",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-0",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-1",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-2",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-3",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-4",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-5",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "chapter-6",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "mapOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "journalOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "detailsOpen",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "state": "film",
+      "violations": [],
+      "overflow": false
+    }
+  ]
+}

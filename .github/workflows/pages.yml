@@ -13,6 +13,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/laboratory public/genesis public/atlas public/earth
-          cp index.html nebula.css nebula.js cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
+          cp index.html navigation.css nebula.css nebula.js cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
           cp laboratory/index.html public/laboratory/
           python3 scripts/prepare-laboratory.py public/laboratory/index.html
           cp genesis/index.html public/genesis/
@@ -45,6 +46,27 @@ jobs:
           node --check public/cinema.js
           node --check public/nebula.js
           test -s public/assets/weic2205b.mp4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser audit tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/afterlight-qa"
+          npm install --prefix "$RUNNER_TEMP/afterlight-qa" --ignore-scripts --no-audit --no-fund impeccable@4.13.2 axe-core@4.10.3 playwright@1.63.0
+          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Gate the exact assembled production site
+        run: |
+          export AF_QA_ROOT="$RUNNER_TEMP/afterlight-qa"
+          export AF_STAGE="$GITHUB_WORKSPACE/public"
+          export AF_EVIDENCE_DIR="$GITHUB_WORKSPACE/harness-evidence"
+          export IMPECCABLE_BROWSER="$(node -p "require('$AF_QA_ROOT/node_modules/playwright').chromium.executablePath()")"
+          node harness/run.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redesign-evidence
+          path: harness-evidence/
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

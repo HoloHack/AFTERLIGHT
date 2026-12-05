@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "project": "AFTERLIGHT",
+  "objective": "A coherent, original, cinematic digital universe, not a slideshow, dashboard or collection of isolated demos.",
+  "status": "IN_PROGRESS",
+  "ownerAcceptance": "PENDING",
+  "baseline": "7011ae5beb25b87615a85da48c0f111171d0e66d",
+  "constraints": {"paidGeneration": false, "newPaidServices": false, "secretsInRepo": false, "publicDeploymentRequiresTechnicalPass": true},
+  "technicalGates": ["all registered interaction suites", "native media playback and seek", "responsive and reduced motion", "accessibility", "security review", "deployment verification"],
+  "creativeGates": ["coherent spatial journey", "original signature moment", "cinematic composition and choreography", "perceived scale and depth", "clear interactions", "visual quality across screens", "scientific provenance"],
+  "nextPriorities": ["integrate spatial journeys without modal fragmentation", "design and render original signature sequence", "unify optical lighting and scene choreography", "independent visual critique and repeated comparative refinement", "fresh production performance and passive security verification", "owner creative acceptance"],
+  "stopRule": "Do not mark complete solely from automated scores. Record concrete rendered evidence and unresolved issues. Owner acceptance is separate from technical passing."
+}
