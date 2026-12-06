@@ -50,6 +50,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Assemble pinned spatial atlas runtime
+        run: bash scripts/build-universe.sh public
       - name: Install pinned browser audit tools
         run: |
           mkdir -p "$RUNNER_TEMP/afterlight-qa"

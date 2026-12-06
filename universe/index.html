@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c17">
+<meta name="description" content="A continuous 3D atlas of the Solar System, nearby stars and deep space. Explore real astronomical observations, accurate orbital positions and interactive scientific instruments.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>The Infinite Atlas | AFTERLIGHT</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="universe.css">
+</head>
+<body>
+<main class="universe" id="universe">
+  <canvas id="world" tabindex="0" aria-label="Interactive three-dimensional atlas of the Solar System and deep space"></canvas>
+  <div class="world-wash" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✳</span><span>AFTERLIGHT</span><small>THE INFINITE ATLAS</small></a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="../index.html">Grand Tour</a>
+      <a href="../laboratory/">Observatory</a>
+      <a href="../earth/">Earth</a>
+    </nav>
+    <div class="top-tools">
+      <button class="tool-button" id="mapToggle" aria-expanded="false" aria-controls="mapPanel">Atlas <span>⌘K</span></button>
+      <button class="tool-button" id="helpToggle" aria-expanded="false" aria-controls="helpPanel">Controls</button>
+      <button class="tool-button sound-button" id="soundToggle" aria-pressed="false">Sound off</button>
+    </div>
+  </header>
+
+  <div class="world-status" aria-live="polite">
+    <span class="status-dot"></span><span id="worldStatus">INITIALISING SPATIAL ATLAS</span>
+    <span class="status-separator">/</span><span id="coordinateReadout">EARTH · SOLAR SYSTEM</span>
+  </div>
+
+  <section class="intro-panel" id="introPanel" aria-labelledby="introTitle">
+    <p class="eyebrow"><span>01</span> / AN INTERACTIVE UNIVERSE</p>
+    <h1 id="introTitle">A universe<br><em>without walls.</em></h1>
+    <p class="intro-copy">Leave the page behind. Move through a living spatial atlas, from the worlds next door to the light of distant galaxies.</p>
+    <div class="intro-actions">
+      <button class="primary-button" id="guidedStart">Begin the grand tour <span>↗</span></button>
+      <button class="quiet-button" id="freeStart">Explore freely <span>↗</span></button>
+    </div>
+    <p id="fallback" hidden>3D graphics are unavailable. <a href="../laboratory/">Open the scientific observatory</a> or <a href="../index.html">return to the cinematic voyage</a>.</p><p class="intro-note">Real astronomical data · Original 3D reconstructions · Credited telescope observations</p>
+  </section>
+
+  <section class="object-panel glass" id="objectPanel" aria-labelledby="objectTitle" hidden>
+    <div class="panel-topline"><span id="objectCategory">SOLAR SYSTEM / HOME</span><span id="objectIndex">01 / 07</span></div>
+    <h2 id="objectTitle">Earth</h2>
+    <p class="object-subtitle" id="objectSubtitle">Our only home</p>
+    <p class="object-description" id="objectDescription">The only world known to support life.</p>
+    <div class="object-measurements">
+      <div><span id="distanceLabel">Distance from Earth</span><strong id="objectDistance">0 km</strong></div>
+      <div><span>Light travel time</span><strong id="objectLightTime">0 seconds</strong></div>
+    </div>
+    <div class="object-media" id="objectMedia" hidden><img id="objectImage" alt=""><span id="objectMediaLabel">OBSERVATION IMAGE</span></div><div class="object-credit" id="objectCredit">Illustrative 3D model</div>
+    <div class="object-actions">
+      <a class="source-link" id="objectSource" href="https://science.nasa.gov/" target="_blank" rel="noopener noreferrer">Scientific source ↗</a>
+      <a class="instrument-link" id="objectInstrument" href="../laboratory/">Open instrument ↗</a>
+    </div>
+    <button class="panel-close" id="objectClose" aria-label="Close object details">×</button>
+  </section>
+
+  <div class="scene-caption" id="sceneCaption" aria-live="polite">
+    <span class="caption-kicker">SPATIAL RECONSTRUCTION</span>
+    <span class="caption-copy">Distances and sizes are deliberately compressed. Deep-space forms and background stars are illustrations.</span>
+  </div>
+
+  <aside class="map-panel glass" id="mapPanel" aria-label="Spatial atlas" hidden>
+    <div class="drawer-heading"><div><p class="eyebrow">NAVIGATION / 01</p><h2>Find your place.</h2></div><button class="icon-button" id="mapClose" aria-label="Close atlas">×</button></div>
+    <label class="search-field"><span>⌕</span><input id="universeSearch" type="search" placeholder="Search planets, stars, galaxies…" autocomplete="off"></label>
+    <div class="filter-row" id="filterRow" aria-label="Filter destinations">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="planet">Planets</button>
+      <button class="filter" data-filter="star">Stars</button>
+      <button class="filter" data-filter="deep">Deep space</button>
+    </div>
+    <div class="map-results" id="mapResults" aria-label="Search results"></div>
+    <p class="drawer-footnote">87 named stars · 10 Solar System bodies · 7 deep-space destinations</p>
+  </aside>
+
+  <aside class="help-panel glass" id="helpPanel" hidden>
+    <div class="drawer-heading"><div><p class="eyebrow">FLIGHT MANUAL / 01</p><h2>Take the controls.</h2></div><button class="icon-button" id="helpClose" aria-label="Close controls">×</button></div>
+    <div class="control-guide">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move through space</span></div>
+      <div><kbd>Q</kbd><kbd>E</kbd><span>Move vertically</span></div>
+      <div><kbd>SHIFT</kbd><span>Increase flight speed</span></div>
+      <div><kbd>DRAG</kbd><span>Look around</span></div>
+      <div><kbd>SCROLL</kbd><span>Move forward or backward</span></div>
+      <div><kbd>ESC</kbd><span>Return to guided mode</span></div>
+    </div>
+    <nav class="instrument-nav" aria-label="Other experiences"><a href="../index.html">Cinematic voyage</a><a href="../laboratory/">Scientific observatory</a><a href="../earth/">Earth</a></nav><p class="drawer-footnote">On touch screens, drag to look and use the on-screen flight controls. Every destination is also available through the atlas.</p>
+  </aside>
+
+  <div class="mobile-flight" id="mobileFlight" aria-label="Touch flight controls" hidden>
+    <button data-move="forward" aria-label="Move forward">↑</button>
+    <div><button data-move="left" aria-label="Move left">←</button><button data-move="back" aria-label="Move backward">↓</button><button data-move="right" aria-label="Move right">→</button></div>
+    <div><button data-move="up" aria-label="Move up">＋</button><button data-move="down" aria-label="Move down">−</button></div>
+  </div>
+
+  <footer class="flight-dock" id="flightDock">
+    <div class="dock-heading"><div><span class="eyebrow">THE GRAND TOUR</span><span class="dock-subtitle" id="tourName">From our home to the first galaxies</span></div><span class="dock-count" id="tourCount">01 <i>/</i> 07</span></div>
+    <div class="route-list" id="routeList" aria-label="Grand tour destinations">
+      <button class="route-stop active" data-stop="0"><span>01</span><strong>Earth</strong></button>
+      <button class="route-stop" data-stop="1"><span>02</span><strong>The Moon</strong></button>
+      <button class="route-stop" data-stop="2"><span>03</span><strong>Saturn</strong></button>
+      <button class="route-stop" data-stop="3"><span>04</span><strong>Carina</strong></button>
+      <button class="route-stop" data-stop="4"><span>05</span><strong>Andromeda</strong></button>
+      <button class="route-stop" data-stop="5"><span>06</span><strong>Deep field</strong></button>
+      <button class="route-stop" data-stop="6"><span>07</span><strong>Return</strong></button>
+    </div>
+    <div class="dock-controls">
+      <div class="tour-controls">
+        <button id="previousStop" aria-label="Previous destination">←</button>
+        <button class="play-button" id="tourPlay" >Play tour <span>▶</span></button>
+        <button id="nextStop" aria-label="Next destination">→</button>
+        <input id="tourRange" type="range" min="0" max="1000" value="0" aria-label="Guided tour progress">
+      </div>
+      <div class="time-controls">
+        <span class="time-label">SOLAR TIME</span>
+        <strong id="yearLabel">2026</strong>
+        <input id="yearRange" type="range" min="1950" max="2050" step="1" value="2026" aria-label="Solar System year (January 1 UTC)">
+        <button id="timePlay" aria-label="Play orbital time">↻</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-mark">✳</div><p>Preparing the atlas</p><div class="loading-track"><i id="loadingBar"></i></div><small id="loadingLabel">LOADING LOCAL ASTRONOMICAL DATA</small>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="liveAnnouncement" aria-live="polite"></div>
+</main>
+<script src="../vendor/astronomy-engine.min.js"></script>
+<script type="module" src="universe.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "stageFingerprint": "78eeda450d329d271aea3eaabbc26e222d6e7f7560787783508ff5a685b738f7",
+  "startedAt": "2026-12-06T04:09:06.050Z",
+  "tasks": [
+    {
+      "name": "quality",
+      "exit": 0,
+      "durationMs": 24516,
+      "passed": true
+    },
+    {
+      "name": "atlas",
+      "exit": 0,
+      "durationMs": 10784,
+      "passed": true
+    },
+    {
+      "name": "cinema",
+      "exit": 0,
+      "durationMs": 8719,
+      "passed": true
+    },
+    {
+      "name": "earth",
+      "exit": 0,
+      "durationMs": 8549,
+      "passed": true
+    },
+    {
+      "name": "nebula",
+      "exit": 0,
+      "durationMs": 35581,
+      "passed": true
+    },
+    {
+      "name": "visual",
+      "exit": 0,
+      "durationMs": 60047,
+      "passed": true
+    },
+    {
+      "name": "passage",
+      "exit": 0,
+      "durationMs": 65067,
+      "passed": true
+    },
+    {
+      "name": "finale",
+      "exit": 0,
+      "durationMs": 7546,
+      "passed": true
+    },
+    {
+      "name": "universe",
+      "exit": 1,
+      "durationMs": 36319,
+      "passed": false
+    },
+    {
+      "name": "design-source",
+      "exit": 0,
+      "durationMs": 439,
+      "passed": true
+    },
+    {
+      "name": "design-rendered",
+      "exit": 0,
+      "durationMs": 6746,
+      "passed": true
+    }
+  ],
+  "creativeGate": "UNREVIEWED",
+  "releaseGate": "BLOCKED_UNTIL_REVIEW",
+  "technicalGate": "FAIL",
+  "finishedAt": "2026-12-06T04:13:30.441Z"
+}

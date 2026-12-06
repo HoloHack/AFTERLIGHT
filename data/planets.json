@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Sun",
+    "type": "STAR",
+    "diam": 1391400,
+    "dist": 0,
+    "period": 0,
+    "c": [
+      "#ffb550",
+      "#ffdc83",
+      "#e76a23"
+    ],
+    "desc": "The star at the centre of our Solar System. Its light and energy sustain the worlds around it."
+  },
+  {
+    "name": "Mercury",
+    "type": "TERRESTRIAL PLANET",
+    "diam": 4879,
+    "dist": 57.9,
+    "period": 88,
+    "c": [
+      "#80766f",
+      "#c7b8a5",
+      "#514944"
+    ],
+    "desc": "A small, rocky world with a heavily cratered surface and a very short year."
+  },
+  {
+    "name": "Venus",
+    "type": "TERRESTRIAL PLANET",
+    "diam": 12104,
+    "dist": 108.2,
+    "period": 224.7,
+    "c": [
+      "#d5ac69",
+      "#f4dfa1",
+      "#9b6c38"
+    ],
+    "desc": "A rocky planet hidden beneath thick clouds. Its greenhouse atmosphere makes it the hottest planet."
+  },
+  {
+    "name": "Earth",
+    "type": "TERRESTRIAL PLANET",
+    "diam": 12756,
+    "dist": 149.6,
+    "period": 365.2,
+    "c": [
+      "#185b9e",
+      "#79a69c",
+      "#194f38"
+    ],
+    "desc": "Our ocean-covered home, where liquid water and an atmosphere support the only life known to us."
+  },
+  {
+    "name": "Moon",
+    "type": "NATURAL SATELLITE",
+    "diam": 3475,
+    "dist": 0.384,
+    "period": 27.3,
+    "c": [
+      "#8b929e",
+      "#d8d7d0",
+      "#515760"
+    ],
+    "desc": "Earth’s natural satellite. Its cratered terrain records a long history of impacts."
+  },
+  {
+    "name": "Mars",
+    "type": "TERRESTRIAL PLANET",
+    "diam": 6792,
+    "dist": 228,
+    "period": 687,
+    "c": [
+      "#a95d3d",
+      "#df9870",
+      "#6b382d"
+    ],
+    "desc": "A cold desert world with vast canyons, volcanoes and iron-rich dust."
+  },
+  {
+    "name": "Jupiter",
+    "type": "GAS GIANT",
+    "diam": 142984,
+    "dist": 778.5,
+    "period": 4331,
+    "c": [
+      "#b89370",
+      "#edddbf",
+      "#7e5146"
+    ],
+    "desc": "The largest planet, with deep atmospheric bands and long-lived storms."
+  },
+  {
+    "name": "Saturn",
+    "type": "GAS GIANT",
+    "diam": 120536,
+    "dist": 1432,
+    "period": 10747,
+    "c": [
+      "#c6ad78",
+      "#f1e3b9",
+      "#89734e"
+    ],
+    "desc": "A gas giant surrounded by a spectacular system of icy and rocky rings."
+  },
+  {
+    "name": "Uranus",
+    "type": "ICE GIANT",
+    "diam": 51118,
+    "dist": 2867,
+    "period": 30589,
+    "c": [
+      "#76aab7",
+      "#bedce0",
+      "#47818f"
+    ],
+    "desc": "An ice giant whose unusually tilted rotation axis produces extreme seasons."
+  },
+  {
+    "name": "Neptune",
+    "type": "ICE GIANT",
+    "diam": 49528,
+    "dist": 4515,
+    "period": 59800,
+    "c": [
+      "#4c78b7",
+      "#8eb6e3",
+      "#283e79"
+    ],
+    "desc": "The outermost planet, an ice giant with fast winds and a cold atmosphere."
+  }
+]
