@@ -1,0 +1,102 @@
+{
+  "states": 14,
+  "reducedMotion": "passed",
+  "interruption": "passed",
+  "rows": [
+    {
+      "width": 1440,
+      "target": 1,
+      "animated": true,
+      "arrived": true,
+      "frames": 18
+    },
+    {
+      "width": 1440,
+      "target": 2,
+      "animated": true,
+      "arrived": true,
+      "frames": 74
+    },
+    {
+      "width": 1440,
+      "target": 3,
+      "skip": true,
+      "arrived": true
+    },
+    {
+      "width": 1440,
+      "target": 4,
+      "escape": true,
+      "arrived": true
+    },
+    {
+      "width": 1440,
+      "target": 5,
+      "animated": true,
+      "arrived": true,
+      "frames": 8
+    },
+    {
+      "width": 1440,
+      "target": 6,
+      "animated": true,
+      "arrived": true,
+      "frames": 46
+    },
+    {
+      "width": 1440,
+      "target": 0,
+      "animated": true,
+      "arrived": true,
+      "frames": 73
+    },
+    {
+      "width": 390,
+      "target": 1,
+      "animated": true,
+      "arrived": true,
+      "frames": 19
+    },
+    {
+      "width": 390,
+      "target": 2,
+      "animated": true,
+      "arrived": true,
+      "frames": 66
+    },
+    {
+      "width": 390,
+      "target": 3,
+      "skip": true,
+      "arrived": true
+    },
+    {
+      "width": 390,
+      "target": 4,
+      "escape": true,
+      "arrived": true
+    },
+    {
+      "width": 390,
+      "target": 5,
+      "animated": true,
+      "arrived": true,
+      "frames": 17
+    },
+    {
+      "width": 390,
+      "target": 6,
+      "animated": true,
+      "arrived": true,
+      "frames": 68
+    },
+    {
+      "width": 390,
+      "target": 0,
+      "animated": true,
+      "arrived": true,
+      "frames": 74
+    }
+  ],
+  "errors": []
+}

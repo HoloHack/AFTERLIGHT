@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "width": 1440,
+      "height": 900,
+      "routeSelections": 3,
+      "overflow": false,
+      "initialMediaRequests": 0
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "routeSelections": 3,
+      "overflow": false,
+      "initialMediaRequests": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "routeSelections": 3,
+      "overflow": false,
+      "initialMediaRequests": 0
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "routeSelections": 3,
+      "overflow": false,
+      "initialMediaRequests": 0
+    }
+  ],
+  "films": [
+    {
+      "chapter": 0,
+      "w": 1920,
+      "h": 1080,
+      "d": 30,
+      "seek": true
+    },
+    {
+      "chapter": 2,
+      "w": 1920,
+      "h": 1080,
+      "d": 30,
+      "seek": true
+    },
+    {
+      "chapter": 3,
+      "w": 1920,
+      "h": 1080,
+      "d": 30,
+      "seek": true
+    },
+    {
+      "chapter": 4,
+      "w": 1920,
+      "h": 1080,
+      "d": 30,
+      "seek": true
+    }
+  ],
+  "errors": [],
+  "creativeVerdict": "REQUIRES_VISUAL_REVIEW"
+}

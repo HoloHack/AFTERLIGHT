@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "stageFingerprint": "d4e291188892902f888e41755db8f29739993c5a54c6f5ea77ba1ba853c73216",
+  "startedAt": "2026-12-06T01:40:25.734Z",
+  "tasks": [
+    {
+      "name": "quality",
+      "exit": 0,
+      "durationMs": 23371,
+      "passed": true
+    },
+    {
+      "name": "atlas",
+      "exit": 0,
+      "durationMs": 10897,
+      "passed": true
+    },
+    {
+      "name": "cinema",
+      "exit": 0,
+      "durationMs": 8538,
+      "passed": true
+    },
+    {
+      "name": "earth",
+      "exit": 0,
+      "durationMs": 8493,
+      "passed": true
+    },
+    {
+      "name": "nebula",
+      "exit": 0,
+      "durationMs": 31929,
+      "passed": true
+    },
+    {
+      "name": "visual",
+      "exit": 0,
+      "durationMs": 50802,
+      "passed": true
+    },
+    {
+      "name": "passage",
+      "exit": 1,
+      "durationMs": 35166,
+      "passed": false
+    },
+    {
+      "name": "finale",
+      "exit": 0,
+      "durationMs": 7534,
+      "passed": true
+    },
+    {
+      "name": "design-source",
+      "exit": 0,
+      "durationMs": 374,
+      "passed": true
+    },
+    {
+      "name": "design-rendered",
+      "exit": 0,
+      "durationMs": 6532,
+      "passed": true
+    },
+    {
+      "name": "lighthouse",
+      "exit": 0,
+      "durationMs": 13327,
+      "passed": true
+    }
+  ],
+  "creativeGate": "UNREVIEWED",
+  "releaseGate": "BLOCKED_UNTIL_REVIEW",
+  "technicalGate": "FAIL",
+  "finishedAt": "2026-12-06T01:43:42.858Z"
+}

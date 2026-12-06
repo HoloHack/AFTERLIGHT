@@ -1,0 +1,27 @@
+{
+  "states": 3,
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "earthProvenance": true,
+      "soundToggle": true,
+      "contextReturn": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "earthProvenance": true,
+      "soundToggle": true,
+      "contextReturn": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "earthProvenance": true,
+      "soundToggle": true,
+      "contextReturn": true
+    }
+  ],
+  "errors": []
+}

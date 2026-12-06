@@ -1,0 +1,47 @@
+/* Hallmark · theme: custom · genre: atmospheric · shape: optical · hero: passage · nav: route · footer: provenance · posture: restrained */
+:root{--passage-bg:#070a12;--passage-paper:#f6f0e6;--passage-muted:#d0d6e3;--passage-line:#a6b4c05c;--passage-gold:#f0c99a;--passage-image-black:#020305}
+#passage{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;background:var(--passage-bg);color:var(--passage-paper);isolation:isolate}
+#passageCanvas{position:absolute;inset:0;width:100%;height:100%}
+.passage-caption{position:absolute;left:var(--safe);bottom:clamp(125px,19vh,210px);right:var(--safe);display:grid;gap:8px;max-width:620px}
+.passage-caption small{font-size:12px;letter-spacing:0;color:var(--passage-muted)}
+.passage-caption strong{font:400 clamp(36px,5.8vw,82px)/.98 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+.passage-caption span{font-size:14px;color:var(--passage-muted)}
+.passage-index{position:absolute;top:var(--safe);right:var(--safe);display:flex;gap:12px;align-items:center;font-size:12px;color:var(--passage-muted)}
+.passage-index svg{width:30px;height:30px}
+#passageSkip{position:absolute;right:var(--safe);bottom:var(--safe);pointer-events:auto;min-height:44px;border:1px solid var(--passage-line);background:var(--passage-bg);color:var(--passage-paper);padding:12px 20px;border-radius:100px;font-size:13px}
+#passageSkip:focus-visible{outline:2px solid var(--passage-gold);outline-offset:4px}
+.voyage-progress{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub);margin-bottom:16px;min-height:20px}
+.voyage-progress i{display:block;height:2px;width:18px;background:var(--line);border-radius:2px}
+.voyage-progress i[data-seen=true]{background:var(--warm)}
+.voyage-progress span{margin-left:4px}
+.stage[data-scene="3"] .voyage-progress{justify-content:flex-end}
+.stage[data-scene="6"] .voyage-progress{justify-content:center}
+.stage[data-scene="6"] .copy .actions{justify-content:center}
+.stage[data-scene="6"] .copy p{max-width:530px}
+.stage[data-scene="6"] .photo{filter:saturate(.88)}
+.stage[data-scene="6"].inspect .photo{filter:none}
+@media(max-width:650px){.passage-caption{bottom:155px}.passage-caption strong{font-size:clamp(38px,10vw,58px)}.passage-caption span{font-size:13px}.passage-index{left:var(--safe);right:auto}.voyage-progress{margin-bottom:12px}.stage[data-scene="3"] .voyage-progress{justify-content:flex-start}.stage[data-scene="6"] .voyage-progress{justify-content:center}}
+@media(prefers-reduced-motion:reduce){#passage{display:none!important}}
+
+.passage-track{height:2px;background:var(--passage-line);width:min(220px,70%);margin-top:12px}.passage-track i{display:block;background:var(--passage-gold);height:2px;width:0}
+.stage[data-scene="6"] .photo{object-fit:contain;object-position:72% center;filter:none;background:var(--passage-image-black);padding:0 0 0 26%}
+.stage[data-scene="6"] .layout{justify-content:flex-start;text-align:left}
+.stage[data-scene="6"] .copy{margin:0;width:min(620px,48%);padding:0;text-align:left}
+.stage[data-scene="6"] .copy p{max-width:360px;margin-left:0}
+.stage[data-scene="6"] .scene-id,.stage[data-scene="6"] .copy .actions,.stage[data-scene="6"] .voyage-progress{justify-content:flex-start}
+.stage[data-scene="6"] .veil{background:linear-gradient(90deg,var(--passage-bg),transparent 60%),linear-gradient(0deg,var(--passage-bg),transparent 26%)}
+.stage[data-scene="6"] .reticle,.stage[data-scene="6"] .stars{display:none}
+.stage[data-scene="6"].inspect .photo{padding:0;object-position:center}
+.stage[data-scene="0"] .copy p{max-width:400px}.stage[data-scene="0"] .reticle{display:none}
+.stage[data-scene="0"] .copy h1{letter-spacing:-.065em;text-wrap:balance}
+.stage .tools{gap:8px}.stage .actions{gap:16px}
+.stage[data-scene="0"] .copy .actions .primary{padding:12px 24px}
+@media(max-width:650px){
+.stage[data-scene="6"] .photo{padding:0;object-position:center 32%;height:56%}
+.stage[data-scene="6"] .layout{align-items:flex-end}
+.stage[data-scene="6"] .copy{width:100%;padding:0 0 12px}
+.stage[data-scene="6"] .copy h1{font-size:clamp(60px,14vw,88px)}
+.stage[data-scene="6"] .veil{background:linear-gradient(0deg,var(--passage-bg) 16%,transparent 68%)}
+.stage[data-scene="6"].inspect .photo{height:100%;object-position:center}
+.stage .actions{gap:8px}
+}
