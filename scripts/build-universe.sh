@@ -8,3 +8,5 @@ cp data/{planets,stars,landmarks}.json "$out/data/"
 cp build-universe/node_modules/three/build/{three.module.js,three.core.js} "$out/vendor/"
 cp build-universe/node_modules/three/LICENSE "$out/vendor/THREE-LICENSE.txt"
 cp build-universe/node_modules/astronomy-engine/astronomy.browser.min.js "$out/vendor/astronomy-engine.min.js"
+
+bash scripts/build-planet-maps.sh "$out"

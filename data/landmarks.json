@@ -25,7 +25,7 @@
     "image":"weic2209a.jpg","credit":"NASA, ESA, CSA, and STScI","source":"https://science.nasa.gov/learning-resources/science-for-everyone/webbs-first-deep-field/","instrument":"#deepfield","observation":"JWST / NIRCam","label":"REAL OBSERVATION"
   },
   {
-    "id":"gravity","name":"Gravity well","subtitle":"An illustrative black-hole model","kind":"simulation","description":"Explore a stylised accretion disk and gravitational lens. The model is a visual teaching aid, not a numerical general-relativity ray tracer or a photograph of a specific black hole.",
+    "id":"gravity","name":"Gravity well","subtitle":"An illustrative black-hole model","kind":"simulation","description":"Explore a turbulent accretion disk and illustrative arcs of strongly bent light. The model is a visual teaching aid, not a numerical general-relativity ray tracer or a photograph of a specific black hole.",
     "credit":"AFTERLIGHT original WebGL illustration","source":"https://science.nasa.gov/universe/black-holes/","instrument":"#horizon","label":"ILLUSTRATIVE SIMULATION"
   },
   {

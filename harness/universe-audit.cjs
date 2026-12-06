@@ -13,7 +13,7 @@ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='er
 await p.addInitScript({path:axe});await p.goto(base);await p.waitForFunction(()=>document.querySelector('#loadingScreen').classList.contains('is-ready'),{},{timeout:35000});
 if(fallback){assert.equal(await p.locator('#fallback').isVisible(),true);assert.equal(await p.locator('#guidedStart').isDisabled(),true);rows.push({width,height,fallback:true});await p.close();continue}
 await p.waitForFunction(()=>Number(document.querySelector('#world').dataset.frame)>=2,{},{timeout:30000});
-assert.equal(await p.locator('#guidedStart').isVisible(),true);
+assert.equal(await p.locator('#guidedStart').isVisible(),true);const maps=Number(await p.locator('#world').getAttribute('data-planet-maps'));assert.equal(maps,10);
 await p.screenshot({path:path.join(out,'arrival-'+width+'.png')});
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 const a=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
@@ -30,7 +30,7 @@ await p.locator('#mapToggle').click();await p.locator('#universeSearch').fill('M
 await p.locator('#yearRange').fill('2040');assert.equal(await p.locator('#yearLabel').innerText(),'2040');assert.notEqual(await p.locator('#objectDistance').innerText(),dist);
 await p.locator('#objectClose').click();await p.locator('#world').focus();const before=await p.locator('#world').getAttribute('data-camera');await p.keyboard.down('w');await p.waitForTimeout(600);await p.keyboard.up('w');await p.waitForFunction(v=>document.querySelector('#world').dataset.camera!==v,before,{timeout:5000});await p.keyboard.press('Escape');
 await p.locator('#soundToggle').click();assert.equal(await p.locator('#soundToggle').getAttribute('aria-pressed'),'true');await p.locator('#soundToggle').click();assert.equal(await p.locator('#soundToggle').getAttribute('aria-pressed'),'false');
-rows.push({width,height,count,first,visits,errors,graphics,http,axe:a});console.log(JSON.stringify(rows.at(-1)));assert.deepEqual(a,[]);assert.deepEqual(errors,[]);assert.deepEqual(graphics,[]);assert.deepEqual(http,[]);await p.close();
+rows.push({width,height,count,maps,first,visits,errors,graphics,http,axe:a});console.log(JSON.stringify(rows.at(-1)));assert.deepEqual(a,[]);assert.deepEqual(errors,[]);assert.deepEqual(graphics,[]);assert.deepEqual(http,[]);await p.close();
 }}finally{await b.close()}}
 fs.writeFileSync(path.join(out,'universe-report.json'),JSON.stringify(rows,null,2));console.log('PASS',rows.length);
 })().catch(e=>{console.error(e);process.exit(1)});

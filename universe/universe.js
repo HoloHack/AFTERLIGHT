@@ -67,7 +67,7 @@ function updateObjectPanel(data,type){
       const v=window.Astronomy.GeoVector(BODY[name],engine.solarDate,false);
       const au=Math.hypot(v.x,v.y,v.z);distance=formatAU(au);light=formatLight(au*499.0047838);
     }
-    credit='Orbital position: Astronomy Engine 2.1.19 · VSOP87-based calculations';
+    credit='Orbital positions: Astronomy Engine 2.1.19. '+(name==='Earth'?('NASA Blue Marble / Black Marble; '+(engine.maps.Clouds?'cloud map: Solar System Scope, CC BY 4.0.':'procedural cloud fallback.')):engine.maps[name]?(name==='Moon'?'Surface: NASA SVS / LRO, CGI Moon Kit.':'Map: Solar System Scope, CC BY 4.0; colour-adjusted with some reconstructed terrain.'):'Surface: procedural fallback.');
     source='https://science.nasa.gov/solar-system/';
   }else if(type==='star'){
     distance=formatLy(data[4]);light=format(data[4],1)+' years';
@@ -114,8 +114,8 @@ function closePanels(){
 function buildCameraStops(){
   const configs=[
     {id:'earth',offset:new THREE.Vector3(0,1.3,5.6)},
-    {id:'moon',offset:new THREE.Vector3(0,1.8,6)},
-    {id:'saturn',offset:new THREE.Vector3(0,8,22)},
+    {id:'moon',offset:new THREE.Vector3(0,.28,1.9)},
+    {id:'saturn',offset:new THREE.Vector3(0,3.3,12.7)},
     {id:'carina',offset:new THREE.Vector3(0,18,90)},
     {id:'tarantula',offset:new THREE.Vector3(0,20,98)},
     {id:'andromeda',offset:new THREE.Vector3(0,25,78)},
@@ -192,7 +192,7 @@ function flyTo(data,type,duration=2.4){
   let offset=new THREE.Vector3(0,4,12);
   if(type==='planet'){
     const radius=({Sun:4.4,Earth:1.5,Moon:.42,Jupiter:2.1,Saturn:1.9})[data.name]||.8;
-    offset.set(0,radius*3.2,Math.max(7,radius*7));
+    offset.set(0,radius*.9,Math.max(1.8,radius*4.2));
   }else if(type==='landmark')offset.set(0,data.kind==='simulation'?6:data.kind==='galaxy'?26:20,data.kind==='simulation'?26:data.kind==='nebula'?95:data.kind==='galaxy'?70:58);
   const from=engine.camera.position.clone(),to=target.clone().add(offset);
   if(reduceMotion.matches){engine.camera.position.copy(to);engine.camera.lookAt(target);cameraTween=null}else cameraTween={from,to,target:target.clone(),started:performance.now(),duration};
