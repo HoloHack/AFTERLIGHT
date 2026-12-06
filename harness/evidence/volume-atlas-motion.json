@@ -1,0 +1,8 @@
+{
+  "animatedTravel": true,
+  "interruption": true,
+  "tourPlayback": true,
+  "tourPause": true,
+  "errors": [],
+  "softwareRenderer": true
+}

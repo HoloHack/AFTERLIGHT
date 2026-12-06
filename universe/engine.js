@@ -70,6 +70,7 @@ function cloudTexture(){
   },1024,512);
 }
 
+function radialRingGeometry(inner,outer){const g=new THREE.RingGeometry(inner,outer,192,8),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getY(i));uv.setXY(i,.5,clamp((r-inner)/(outer-inner),0,1));}return g;}
 function ringTexture(){
   return canvasTexture((x,w,h)=>{
     let seed=77;const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
@@ -91,10 +92,69 @@ function nebulaMaterial(seed,colors){
     uniforms:{uTime:{value:0},uSeed:{value:seed},uA:{value:new THREE.Color(colors[0])},uB:{value:new THREE.Color(colors[1])},uC:{value:new THREE.Color(colors[2])}},
     vertexShader:vertex,fragmentShader:fragment});
 }
-function createNebula(position,seed,colors,size,materials,planes){
+// A seeded three-dimensional density field, not a measured reconstruction.
+// A small volume texture avoids evaluating procedural noise at each ray step.
+function densityTexture(seed){
+  const N=64,data=new Uint8Array(N*N*N*2);
+  const hash=(x,y,z)=>{let v=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177)^Math.imul(seed,1013904223);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295};
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function noise(x,y,z){
+    const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);
+    let u=x-i,v=y-j,w=z-k;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+    const q=(dz)=>mix(mix(hash(i,j,k+dz),hash(i+1,j,k+dz),u),mix(hash(i,j+1,k+dz),hash(i+1,j+1,k+dz),u),v);
+    return mix(q(0),q(1),w);
+  }
+  for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const X=2*x/(N-1)-1,Y=2*y/(N-1)-1,Z=2*z/(N-1)-1;
+    const r=Math.hypot(X*.92,Y,Z);
+    const n=noise(X*3+4,Y*3+8,Z*3+12),m=noise(X*7+3+n*2,Y*7+5,Z*7+9),f=noise(X*15+11,Y*15+3,Z*15+19);
+    const wall=Math.exp(-Math.pow((Y+.24+.28*Math.sin(X*4.1+Z*2.8)+.58*(n-.5))/.22,2));
+    const cavity=1-Math.exp(-((X-.18)**2+(Y-.26)**2+(Z+.05)**2)*8);
+    const fade=clamp((1-r)*3.0,0,1);
+    const ridge=1-Math.abs(2*m-1);const d=clamp((n*.36+m*.39+f*.25-.43)*3.6,0,1)*fade*cavity*(.08+.92*wall)*(.45+.55*ridge);
+    const i=((z*N+y)*N+x)*2;data[i]=Math.round(d*255);data[i+1]=Math.round(clamp(.05+.72*wall+.32*(f-.25),0,1)*255);
+  }
+  const tex=new THREE.Data3DTexture(data,N,N,N);tex.format=THREE.RGFormat;tex.type=THREE.UnsignedByteType;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;return tex;
+}
+function createNebula(position,seed,colors,size,materials,planes,volumes){
   const group=new THREE.Group();group.position.copy(position);
-  for(let i=0;i<3;i++){const mat=nebulaMaterial(seed+i*.7,colors),plane=new THREE.Mesh(new THREE.PlaneGeometry(size*(1+i*.16),size*.58*(1+i*.12)),mat);plane.rotation.z=(i-1)*.32;plane.position.z=(i-1)*-1.5;group.add(plane);materials.push(mat);planes.push(plane);}
-  const halo=glow(new THREE.Color(colors[1]),.22,size*.8);group.add(halo);return group;
+  const distant=nebulaMaterial(seed,colors);
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(size,size*.60),distant);group.add(plane);materials.push(distant);planes.push(plane);
+  const mat=new THREE.ShaderMaterial({
+    glslVersion:THREE.GLSL3,side:THREE.BackSide,transparent:true,depthWrite:false,
+    uniforms:{uDensity:{value:densityTexture(seed)},uEye:{value:new THREE.Vector3()},uCold:{value:new THREE.Color(colors[2])},uWarm:{value:new THREE.Color(colors[1])},uSteps:{value:28}},
+    vertexShader:'out vec3 vLocal;void main(){vLocal=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:`precision highp float;precision highp sampler3D;
+      in vec3 vLocal;out vec4 fragColor;uniform sampler3D uDensity;uniform vec3 uEye,uCold,uWarm;uniform int uSteps;
+      void main(){
+        vec3 rd=normalize(vLocal-uEye);vec3 inv=mix(vec3(-1.),vec3(1.),step(vec3(0.),rd))/max(abs(rd),vec3(.0001));
+        vec3 a=(-vec3(1.)-uEye)*inv,b=(vec3(1.)-uEye)*inv;
+        vec3 lo=min(a,b),hi=max(a,b);float nearT=max(0.,max(lo.x,max(lo.y,lo.z))),farT=min(hi.x,min(hi.y,hi.z));
+        if(farT<=nearT)discard;
+        float ds=(farT-nearT)/float(uSteps),tr=1.;vec3 light=vec3(0.);
+        for(int i=0;i<40;i++){if(i>=uSteps||tr<.025)break;
+          vec3 p=uEye+rd*(nearT+(float(i)+.5)*ds),uv=p*.5+.5;
+          vec2 f=texture(uDensity,uv).rg;float density=f.r;
+          float lit=clamp(.58+(density-texture(uDensity,clamp(uv+vec3(-.05,.055,-.035),0.,1.)).r)*3.1,.18,1.3);
+          float opacity=1.-exp(-density*ds*6.8);
+          vec3 emission=mix(uCold,uWarm,smoothstep(.25,.9,f.g))*(.15+lit*1.7);
+          light+=tr*opacity*emission;tr*=1.-opacity;
+        }
+        float alpha=1.-tr;if(alpha<.008)discard;
+        vec3 col=light/max(alpha,.001);col=col/(.85+col*.38);
+        fragColor=vec4(pow(max(col,vec3(0.)),vec3(.4545)),alpha);
+      }`
+  });
+  const box=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mat);box.scale.set(size*.53,size*.39,size*.39);box.visible=false;box.renderOrder=2;group.add(box);
+  volumes.push({box,plane,mat,group,size});
+  const halo=glow(new THREE.Color(colors[1]),.15,size*.80);group.add(halo);
+  // Seeded depth-distributed young-star points; visual illustration, not catalogue positions.
+  const count=1400,pos=new Float32Array(count*3),col=new Float32Array(count*3);let v=seed;
+  const rand=()=>((v=(Math.imul(v,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<count;i++){const a=rand()*6.28318,r=Math.sqrt(rand())*size*.43;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.sin(a)*r*.56;pos[i*3+2]=(rand()-.5)*size*.52;const c=.25+rand()*.62;col[i*3]=c*.83;col[i*3+1]=c*.91;col[i*3+2]=c;}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const points=new THREE.Points(geo,new THREE.PointsMaterial({map:glowTexture,vertexColors:true,size:.57,transparent:true,opacity:.88,depthWrite:false,blending:THREE.AdditiveBlending}));points.renderOrder=3;group.add(points);
+  return group;
 }
 function createGalaxy(position,seed=1,arms=2,size=38){
   let state=seed>>>0;const rand=()=>((state=(1664525*state+1013904223)>>>0)/4294967296);
@@ -121,7 +181,7 @@ function createGalaxy(position,seed=1,arms=2,size=38){
 function createBlackHole(position){
   const group=new THREE.Group();group.position.copy(position);
   group.add(new THREE.Mesh(new THREE.SphereGeometry(3.4,64,48),new THREE.MeshBasicMaterial({color:0x010206})));
-  const ring=new THREE.Mesh(new THREE.RingGeometry(3.8,10.5,160),new THREE.MeshBasicMaterial({map:ringTexture(),transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.95}));ring.rotation.x=1.17;group.add(ring);
+  const ring=new THREE.Mesh(radialRingGeometry(3.8,10.5),new THREE.MeshBasicMaterial({map:ringTexture(),transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.95}));ring.rotation.x=1.17;group.add(ring);
   const inner=new THREE.Mesh(new THREE.RingGeometry(3.7,4.8,160),new THREE.MeshBasicMaterial({color:0xf4c38c,transparent:true,opacity:.72,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));inner.rotation.x=1.17;group.add(inner);
   group.add(glow(0xd58e62,.36,42));return group;
 }
@@ -168,7 +228,7 @@ function createPlanet(p,renderer,selectable,labels){
     group.add(clouds);group.userData.cloudLayer=clouds;
   }
   if(p.name==='Jupiter')group.add(atmosphere(radius*1.025,0xd3a77b));
-  if(p.name==='Saturn'){const ring=new THREE.Mesh(new THREE.RingGeometry(radius*1.2,radius*2.25,128),new THREE.MeshBasicMaterial({map:ringTexture(),transparent:true,side:THREE.DoubleSide,opacity:.82,depthWrite:false}));ring.rotation.x=-Math.PI/2.4;group.add(ring);}
+  if(p.name==='Saturn'){const ring=new THREE.Mesh(radialRingGeometry(radius*1.2,radius*2.25),new THREE.MeshBasicMaterial({map:ringTexture(),transparent:true,side:THREE.DoubleSide,opacity:.82,depthWrite:false}));ring.rotation.x=-Math.PI/2.4;group.add(ring);}
   const halo=glow(p.name==='Sun'?0xffbd76:0x9dbfe2,p.name==='Sun'?.28:.12,radius*5);group.add(halo);
   const label=labelSprite(p.name,p.name==='Sun'?.9:.65);label.position.y=-radius-0.6;group.add(label);labels.push(label);
   const hit=new THREE.Mesh(new THREE.SphereGeometry(radius*1.35,12,10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData=group.userData;group.add(hit);selectable.push(hit);
@@ -224,14 +284,15 @@ export async function createUniverseEngine(canvas,onProgress){
     fetch('../data/stars.json').then(r=>r.json()),
     fetch('../data/landmarks.json').then(r=>r.json())
   ]);
-  const isTouch=matchMedia('(pointer: coarse)').matches;
+  const isTouch=matchMedia('(pointer: coarse)').matches||innerWidth<=650;
   const renderer=new THREE.WebGLRenderer({canvas,antialias:!isTouch,alpha:false,powerPreference:'high-performance',stencil:false,depth:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');const gpu=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'',software=/swiftshader|llvmpipe|software/i.test(gpu);let volumeScale=false;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x070b14);scene.fog=new THREE.FogExp2(0x070b14,.000075);
   const camera=new THREE.PerspectiveCamera(52,canvas.clientWidth/canvas.clientHeight,.1,5000);camera.position.set(0,2.3,8.8);camera.lookAt(0,0,0);camera.rotation.order='YXZ';
   scene.add(new THREE.AmbientLight(0x526783,.22));scene.add(new THREE.HemisphereLight(0x9bb7d5,0x090d17,.42));
-  const selectable=[],labels=[],nebulaMaterials=[],nebulaPlanes=[],imageCards=[],planetObjects={},landmarkObjects={},orbitLines=[];
+  const selectable=[],labels=[],nebulaMaterials=[],nebulaPlanes=[],volumes=[],imageCards=[],planetObjects={},landmarkObjects={},orbitLines=[];
   const background=addBackground(scene,isTouch);
   const sunData=createSun(),sunGroup=sunData.group;scene.add(sunGroup);planetObjects.Sun=sunGroup;
   const sunLight=new THREE.DirectionalLight(0xffd9b0,2.4);scene.add(sunLight);scene.add(sunLight.target);
@@ -274,7 +335,7 @@ export async function createUniverseEngine(canvas,onProgress){
     if(l.kind==='simulation'){pos=new THREE.Vector3(-145,54,270);group=createBlackHole(pos);blackHole=group;}
     else if(l.kind==='earth'){pos=new THREE.Vector3(0,0,0);group=new THREE.Group();group.position.copy(pos);}
     else{pos=positionFromRaDec(l.ra,l.dec,l.distanceLy||0);
-      if(l.kind==='nebula')group=createNebula(pos,l.id==='carina'?23:51,l.id==='carina'?['#9a5b3f','#e0ae77','#6d91c4']:['#87548e','#df9a72','#75a6bf'],l.id==='carina'?135:150,nebulaMaterials,nebulaPlanes);
+      if(l.kind==='nebula')group=createNebula(pos,l.id==='carina'?23:51,l.id==='carina'?['#9a5b3f','#e7a15b','#376da9']:['#87548e','#da8650','#528dbf'],l.id==='carina'?135:150,nebulaMaterials,nebulaPlanes,volumes);
       else if(l.kind==='galaxy')group=createGalaxy(pos,l.id==='andromeda'?19:31,2,l.id==='andromeda'?38:27);
       else{group=new THREE.Group();group.position.copy(pos);for(let i=0;i<17;i++){const a=i*2.39996,r=4+Math.sqrt(i)*8;const g=createGalaxy(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,(i%5-2)*5),71+i,2,2.6+(i%4)*.7);g.scale.setScalar(.72);g.rotation.set(i*.42,i*.7,i*.25);group.add(g);}}
     }
@@ -284,13 +345,16 @@ export async function createUniverseEngine(canvas,onProgress){
     
   }
   const saturn=landmarkObjects.saturn;
-  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.setViewOffset(w,h,w>650?-w*.20:0,w>650?0:h*.24,w,h);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6));renderer.setSize(w,h,false);};
+  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.setViewOffset(w,h,w>650?-w*.20:0,w>650?0:h*.24,w,h);camera.updateProjectionMatrix();renderer.setPixelRatio(volumeScale&&software?Math.min(.75,800/w,550/h):Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6));renderer.setSize(w,h,false);};
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   const pick=(clientX,clientY)=>{const r=canvas.getBoundingClientRect();pointer.x=(clientX-r.left)/r.width*2-1;pointer.y=-((clientY-r.top)/r.height*2-1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(selectable,true);return hits[0]?.object.userData?.data?hits[0].object.userData:null;};
   const update=(dt,time)=>{
     sunData.material.uniforms.uTime.value=time;
     nebulaMaterials.forEach(m=>m.uniforms.uTime.value=time);
     nebulaPlanes.forEach(p=>p.lookAt(camera.position));
+    let nearest=null,nearDist=Infinity;for(const v of volumes){const d=camera.position.distanceTo(v.group.position);if(d<nearDist){nearDist=d;nearest=v}}
+    for(const v of volumes){const show=v===nearest&&nearDist<v.size*1.15;v.box.visible=show;v.plane.visible=!show;if(show){v.box.updateWorldMatrix(true,false);v.mat.uniforms.uEye.value.copy(camera.position);v.box.worldToLocal(v.mat.uniforms.uEye.value);v.mat.uniforms.uSteps.value=software?24:isTouch?22:36;}}
+    const activeVolume=!!nearest?.box.visible;if(activeVolume!==volumeScale){volumeScale=activeVolume;resize();}canvas.dataset.nebulaRenderer=activeVolume?'volume':'distant';canvas.dataset.renderQuality=software&&activeVolume?'software-adaptive':'native';
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)background.rotation.y+=dt*.0008;
     if(planetObjects.Earth){planetObjects.Earth.rotation.y+=dt*.006;if(planetObjects.Earth.userData.cloudLayer)planetObjects.Earth.userData.cloudLayer.rotation.y+=dt*.0008;}
     if(planetObjects.Sun)planetObjects.Sun.rotation.y+=dt*.002;

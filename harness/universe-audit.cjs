@@ -19,9 +19,10 @@ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidt
 const a=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
 await p.locator('#guidedStart').click();assert.equal(await p.locator('#objectTitle').innerText(),'Earth');
 const first=await p.locator('#world').getAttribute('data-camera');
-for(const [idx,name] of [[1,'Moon'],[2,'Saturn'],[3,'Carina Nebula'],[4,'Andromeda Galaxy'],[5,"Webb's First Deep Field"],[6,'Earth']]){
+const visits=[];assert.equal(await p.locator('.route-stop').count(),10);
+for(const [idx,name] of [[1,'Moon'],[2,'Saturn'],[3,'Carina Nebula'],[4,'Tarantula Nebula'],[5,'Andromeda Galaxy'],[6,'Phantom Galaxy'],[7,"Webb's First Deep Field"],[8,'Gravity well'],[9,'Earth']]){
 await p.locator('[data-stop="'+idx+'"]').click();assert.equal(await p.locator('#objectTitle').innerText(),name);
-await p.waitForTimeout(150);if(width===1440&&[2,3,4,5].includes(idx))await p.screenshot({path:path.join(out,'stop-'+idx+'.png')});
+const f=await p.locator('#world').getAttribute('data-frame');await p.waitForFunction(f=>Number(document.querySelector('#world').dataset.frame)>Number(f),f,{timeout:20000});const volume=await p.locator('#world').getAttribute('data-nebula-renderer');if([3,4].includes(idx))assert.equal(volume,'volume');visits.push({idx,name,volume});if(width===1440&&[2,3,4,5,6,7,8].includes(idx))await p.screenshot({path:path.join(out,'stop-'+idx+'.png')});
 }
 await p.locator('#mapToggle').click();const count=await p.locator('.map-result').count();assert.equal(count,104);
 await p.locator('#universeSearch').fill('Sirius');await p.locator('.map-result').first().click();assert.equal(await p.locator('#objectTitle').innerText(),'Sirius');assert.match(await p.locator('#objectDistance').innerText(),/8.6 light-years/);
@@ -29,7 +30,7 @@ await p.locator('#mapToggle').click();await p.locator('#universeSearch').fill('M
 await p.locator('#yearRange').fill('2040');assert.equal(await p.locator('#yearLabel').innerText(),'2040');assert.notEqual(await p.locator('#objectDistance').innerText(),dist);
 await p.locator('#objectClose').click();await p.locator('#world').focus();const before=await p.locator('#world').getAttribute('data-camera');await p.keyboard.down('w');await p.waitForTimeout(600);await p.keyboard.up('w');await p.waitForFunction(v=>document.querySelector('#world').dataset.camera!==v,before,{timeout:5000});await p.keyboard.press('Escape');
 await p.locator('#soundToggle').click();assert.equal(await p.locator('#soundToggle').getAttribute('aria-pressed'),'true');await p.locator('#soundToggle').click();assert.equal(await p.locator('#soundToggle').getAttribute('aria-pressed'),'false');
-rows.push({width,height,count,first,errors,graphics,http,axe:a});console.log(JSON.stringify(rows.at(-1)));assert.deepEqual(a,[]);assert.deepEqual(errors,[]);assert.deepEqual(graphics,[]);assert.deepEqual(http,[]);await p.close();
+rows.push({width,height,count,first,visits,errors,graphics,http,axe:a});console.log(JSON.stringify(rows.at(-1)));assert.deepEqual(a,[]);assert.deepEqual(errors,[]);assert.deepEqual(graphics,[]);assert.deepEqual(http,[]);await p.close();
 }}finally{await b.close()}}
 fs.writeFileSync(path.join(out,'universe-report.json'),JSON.stringify(rows,null,2));console.log('PASS',rows.length);
 })().catch(e=>{console.error(e);process.exit(1)});
