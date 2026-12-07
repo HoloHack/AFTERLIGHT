@@ -1,0 +1,7 @@
+# A city of stars — original cinematic study
+
+V4 authored spiral-galaxy scene, not a scientific reconstruction. The renderer uses 600000 spatial emission/dust samples and 3300 distant background stars, branched asymmetric arms, reduced inner-arm emission, five composited depth layers and a perspective orbital camera. A locally rendered 1920 × 1080 still at t=.65 was inspected. The intended build renders a four-second silent sequence at 24 fps; full sequence, exact browser rendering and playback must be independently checked.
+
+The film page places the study after the original film's contextual navigation, with native controls, explicit activation, no autoplay, shared playback exclusivity and a link to the real Phantom Galaxy observation. The existing credited source film is not replaced. No new paid services; NumPy/OpenCV/FFmpeg run offline in the existing CI environment. Both assembly workflows generate the asset and a WebP poster before the full gate. Reject the candidate if full decode, original film regressions, responsive/axe checks, or creative review fail.
+
+This is a useful authored scene, not the complete flagship film or physical radiative-transfer model. Cross-browser, physical-device and owner acceptance remain open.
