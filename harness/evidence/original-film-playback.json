@@ -1,0 +1,53 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": "25/1",
+  "duration": 46.016,
+  "bytes": 28314625,
+  "audioChannels": 2,
+  "completeDecode": true,
+  "rows": [
+    {
+      "width": 1440,
+      "height": 900,
+      "seeks": [
+        7,
+        15,
+        23,
+        31,
+        39
+      ],
+      "violations": [],
+      "errors": [],
+      "http": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "seeks": [
+        7,
+        15,
+        23,
+        31,
+        39
+      ],
+      "violations": [],
+      "errors": [],
+      "http": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "seeks": [
+        7,
+        15,
+        23,
+        31,
+        39
+      ],
+      "violations": [],
+      "errors": [],
+      "http": []
+    }
+  ]
+}

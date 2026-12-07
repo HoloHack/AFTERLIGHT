@@ -52,6 +52,13 @@ jobs:
           node-version: '22'
       - name: Assemble pinned spatial atlas runtime
         run: bash scripts/build-universe.sh public
+      - name: Render original short film
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-pil fonts-dejavu-core
+          mkdir -p public/film
+          cp film/{index.html,film.css,film.js} public/film/
+          PATH=/usr/bin:$PATH bash scripts/build-original-film.sh public
       - name: Install pinned browser audit tools
         run: |
           mkdir -p "$RUNNER_TEMP/afterlight-qa"

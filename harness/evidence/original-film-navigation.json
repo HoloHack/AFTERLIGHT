@@ -1,0 +1,20 @@
+[
+  {
+    "width": 320,
+    "homeToFilm": true,
+    "filmToUniverse": true,
+    "universeToFilm": true
+  },
+  {
+    "width": 390,
+    "homeToFilm": true,
+    "filmToUniverse": true,
+    "universeToFilm": true
+  },
+  {
+    "width": 1440,
+    "homeToFilm": true,
+    "filmToUniverse": true,
+    "universeToFilm": true
+  }
+]
