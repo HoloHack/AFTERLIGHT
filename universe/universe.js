@@ -336,7 +336,7 @@ function enterFallback(message){
   $('objectPanel').hidden=true;$('mobileFlight').hidden=true;$('mapPanel').hidden=true;$('helpPanel').hidden=true;
   $('introPanel').classList.remove('is-hidden');$('introPanel').inert=false;introVisible=true;
   $('worldStatus').textContent='ATLAS GRAPHICS UNAVAILABLE';$('loadingLabel').textContent='OPEN THE OBSERVATORY FOR THE SCIENTIFIC INSTRUMENTS';$('loadingScreen').classList.add('is-ready');
-  $('fallback').hidden=false;$('world').dataset.fallback='true';for(const el of document.querySelectorAll('.intro-actions button,.flight-dock button,.flight-dock input,.top-tools button'))el.disabled=true;toast(message);
+  $('fallback').hidden=false;$('world').dataset.fallback='true';document.body.classList.add('graphics-fallback');for(const el of document.querySelectorAll('.intro-actions button,.flight-dock button,.flight-dock input,.top-tools button'))el.disabled=true;toast(message);
 }
 async function boot(){
   try{

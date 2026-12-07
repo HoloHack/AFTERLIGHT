@@ -15,6 +15,8 @@ for(const name of ['firefox','webkit']){
   if(fallback){
    assert.equal(await p.locator('#guidedStart').isDisabled(),true);
    assert.equal(await p.locator('#fallback a').first().isVisible(),true);
+   assert.equal(await p.locator('#flightDock').isVisible(),false);
+   await p.screenshot({path:path.join(out,'spatial-'+name+'-'+width+'-fallback.png')});
    await p.locator('#fallback a').first().click();await p.waitForURL('**/laboratory/');
   }else{
    assert.equal(await p.locator('#objectTitle').innerText(),'Phantom Galaxy');
