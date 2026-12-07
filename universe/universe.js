@@ -284,6 +284,7 @@ function bindControls(){
   $('objectClose').onclick=()=>{$('objectPanel').hidden=true;};
   $('soundToggle').onclick=toggleSound;
   document.addEventListener('keydown',e=>{
+    if(!engine)return;
     if(e.key==='Escape'){closePanels();if(tourPlaying){tourPlaying=false;$('tourPlay').textContent='Resume tour'}if(cameraTween){cameraTween=null;toast('Flight paused. Choose a destination to continue.')}if(freeMode){freeMode=false;cameraTween=null;$('mobileFlight').hidden=true;toast('Returned to guided navigation.');}return;}
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('mapPanel').hidden=false;$('mapToggle').setAttribute('aria-expanded','true');$('universeSearch').focus();return;}
     if(e.target.matches('input,textarea,select,button,a'))return;
@@ -291,28 +292,29 @@ function bindControls(){
   });
   document.addEventListener('keyup',e=>keys.delete(e.code));
   const canvas=$('world');
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,id:e.pointerId};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{if(!engine||e.button!==0)return;drag={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false,id:e.pointerId};canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{
-    if(!drag||drag.id!==e.pointerId)return;
+    if(!engine||!drag||drag.id!==e.pointerId)return;
     const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
     if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;
     if(drag.moved){if(!freeMode)startFree();yaw-=dx*.0022;pitch=clamp(pitch-dy*.0022,-1.48,1.48);engine.camera.rotation.set(pitch,yaw,0,'YXZ');}
     drag.lastX=e.clientX;drag.lastY=e.clientY;
   });
-  canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const picked=engine.pick(e.clientX,e.clientY);if(picked?.data)selectResolved(picked.data,picked.kind==='star'?'star':picked.kind==='planet'?'planet':'landmark');}drag=null;});
+  canvas.addEventListener('pointerup',e=>{if(engine&&drag&&!drag.moved){const picked=engine.pick(e.clientX,e.clientY);if(picked?.data)selectResolved(picked.data,picked.kind==='star'?'star':picked.kind==='planet'?'planet':'landmark');}drag=null;});
   canvas.addEventListener('pointercancel',()=>drag=null);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!freeMode)startFree();engine.camera.getWorldDirection(tmpForward);engine.camera.position.addScaledVector(tmpForward,e.deltaY*.018);},{passive:false});
+  canvas.addEventListener('wheel',e=>{if(!engine)return;e.preventDefault();if(!freeMode)startFree();engine.camera.getWorldDirection(tmpForward);engine.camera.position.addScaledVector(tmpForward,e.deltaY*.018);},{passive:false});
   $('mobileFlight').querySelectorAll('[data-move]').forEach(b=>{
     const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',up:'KeyE',down:'KeyQ'}[b.dataset.move];
-    b.addEventListener('pointerdown',e=>{e.preventDefault();if(!freeMode)startFree();mobileKeys.add(code);b.setPointerCapture(e.pointerId);});
+    b.addEventListener('pointerdown',e=>{if(!engine)return;e.preventDefault();if(!freeMode)startFree();mobileKeys.add(code);b.setPointerCapture(e.pointerId);});
     ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>mobileKeys.delete(code)));
   });
   document.addEventListener('visibilitychange',()=>{if(audio){if(document.hidden)audio.suspend().catch(()=>{});else audio.resume().catch(()=>{});}});
-  window.addEventListener('resize',()=>engine.resize());window.addEventListener('blur',()=>{keys.clear();mobileKeys.clear()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)startLoop();else{keys.clear();mobileKeys.clear()}});
+  window.addEventListener('resize',()=>engine?.resize());window.addEventListener('blur',()=>{keys.clear();mobileKeys.clear()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)startLoop();else{keys.clear();mobileKeys.clear()}});
 }
 function animate(){
   raf=0;if(document.hidden||!engine)return;
-  const now=performance.now(),dt=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;
+  const now=performance.now(),frameMs=now-lastFrame,dt=Math.min(.05,frameMs/1000||0);lastFrame=now;
+  if(!reduceMotion.matches)engine.sampleFrame(frameMs,now);
   if(tourPlaying){tourProgress+=dt/90;if(tourProgress>=1){tourProgress=1;tourPlaying=false;$('tourPlay').innerHTML='Replay tour <span>↻</span>';}setTourProgress(tourProgress);}
   if(cameraTween){
     const p=clamp((now-cameraTween.started)/(cameraTween.duration*1000),0,1),e=p*p*(3-2*p);
@@ -327,11 +329,20 @@ function animate(){
   raf=requestAnimationFrame(animate);
 }
 let lastSolarYear=2026;
-function startLoop(){if(!raf){lastFrame=performance.now();raf=requestAnimationFrame(animate);}}
+function startLoop(){if(!raf&&engine){lastFrame=performance.now();raf=requestAnimationFrame(animate);}}
+function enterFallback(message){
+  if(raf)cancelAnimationFrame(raf);raf=0;engine=null;tourPlaying=solarPlaying=freeMode=false;cameraTween=null;keys.clear();mobileKeys.clear();
+  if(audio){audio.close().catch(()=>{});audio=null;}
+  $('objectPanel').hidden=true;$('mobileFlight').hidden=true;$('mapPanel').hidden=true;$('helpPanel').hidden=true;
+  $('introPanel').classList.remove('is-hidden');$('introPanel').inert=false;introVisible=true;
+  $('worldStatus').textContent='ATLAS GRAPHICS UNAVAILABLE';$('loadingLabel').textContent='OPEN THE OBSERVATORY FOR THE SCIENTIFIC INSTRUMENTS';$('loadingScreen').classList.add('is-ready');
+  $('fallback').hidden=false;$('world').dataset.fallback='true';for(const el of document.querySelectorAll('.intro-actions button,.flight-dock button,.flight-dock input,.top-tools button'))el.disabled=true;toast(message);
+}
 async function boot(){
   try{
     $('loadingBar').style.width='10%';$('loadingLabel').textContent='LOADING LOCAL ASTRONOMICAL DATA';
     engine=await createUniverseEngine($('world'),()=>{});engine.resize();
+    $('world').addEventListener('webglcontextlost',e=>{e.preventDefault();enterFallback('Graphics interrupted. The observatory remains available. Reload this page to retry 3D.');},{once:true});
     $('loadingBar').style.width='78%';$('loadingLabel').textContent='CALCULATING PLANETARY POSITIONS';
     updateSolarYear(2026);buildCameraStops();bindControls();buildMap();
     $('loadingBar').style.width='100%';$('loadingLabel').textContent='SPATIAL ATLAS READY';
@@ -345,10 +356,7 @@ async function boot(){
     if(isTouch)$('mobileFlight').hidden=true;
     startLoop();
   }catch(error){
-    console.error(error);$('worldStatus').textContent='ATLAS COULD NOT INITIALISE';
-    $('loadingLabel').textContent='OPEN THE OBSERVATORY FOR THE SCIENTIFIC INSTRUMENTS';
-    $('loadingScreen').classList.add('is-ready');
-    toast('The atlas could not load. The observatory remains available.');$('fallback').hidden=false;for(const el of document.querySelectorAll('.intro-actions button,.flight-dock button,.flight-dock input,.top-tools button'))el.disabled=true;
+    console.error(error);enterFallback('The atlas could not load. The observatory remains available.');
   }
 }
 boot();

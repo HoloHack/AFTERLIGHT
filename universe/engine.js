@@ -313,6 +313,9 @@ export async function createUniverseEngine(canvas,onProgress){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');const gpu=debug?String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)):'',software=/swiftshader|llvmpipe|software/i.test(gpu);let volumeScale=false;
+  // Adapt the drawing buffer, not camera framing or scientific scene data.
+  const qualityRatios=[1,.80,.64];let qualityTier=0,slow=0,fast=0,lastQualityChange=0;
+  canvas.dataset.qualityTier='0';
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x070b14);scene.fog=new THREE.FogExp2(0x070b14,.000075);
   const camera=new THREE.PerspectiveCamera(52,canvas.clientWidth/canvas.clientHeight,.1,5000);camera.position.set(0,2.3,8.8);camera.lookAt(0,0,0);camera.rotation.order='YXZ';
   scene.add(new THREE.AmbientLight(0x526783,.22));scene.add(new THREE.HemisphereLight(0x9bb7d5,0x090d17,.42));
@@ -370,7 +373,17 @@ export async function createUniverseEngine(canvas,onProgress){
     
   }
   const saturn=landmarkObjects.saturn;
-  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.setViewOffset(w,h,w>650?-w*.20:0,w>650?0:h*.24,w,h);camera.updateProjectionMatrix();renderer.setPixelRatio(volumeScale&&software?Math.min(.75,800/w,550/h):Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6));renderer.setSize(w,h,false);};
+  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.setViewOffset(w,h,w>650?-w*.20:0,w>650?0:h*.24,w,h);camera.updateProjectionMatrix();renderer.setPixelRatio(volumeScale&&software?Math.min(.75,800/w,550/h):Math.min(window.devicePixelRatio||1,isTouch?1.2:1.6)*qualityRatios[qualityTier]);renderer.setSize(w,h,false);};
+  // Frame intervals are measured by the caller before its simulation timestep clamp.
+  function sampleFrame(ms,now){
+    if(software||!Number.isFinite(ms)||ms<4||ms>250){slow=fast=0;return;}
+    if(ms>25){slow++;fast=0;}else if(ms<18){fast++;slow=0;}else{slow=Math.max(0,slow-1);fast=0;}
+    if(now-lastQualityChange<2500)return;
+    let next=qualityTier;
+    if(slow>=45&&qualityTier<qualityRatios.length-1)next++;
+    else if(fast>=240&&qualityTier>0)next--;
+    if(next!==qualityTier){qualityTier=next;slow=fast=0;lastQualityChange=now;canvas.dataset.qualityTier=String(next);resize();}
+  }
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   const pick=(clientX,clientY)=>{const r=canvas.getBoundingClientRect();pointer.x=(clientX-r.left)/r.width*2-1;pointer.y=-((clientY-r.top)/r.height*2-1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(selectable,true);return hits[0]?.object.userData?.data?hits[0].object.userData:null;};
   const update=(dt,time)=>{
@@ -378,8 +391,8 @@ export async function createUniverseEngine(canvas,onProgress){
     nebulaMaterials.forEach(m=>m.uniforms.uTime.value=time);
     nebulaPlanes.forEach(p=>p.lookAt(camera.position));
     let nearest=null,nearDist=Infinity;for(const v of volumes){const d=camera.position.distanceTo(v.group.position);if(d<nearDist){nearDist=d;nearest=v}}
-    for(const v of volumes){const show=v===nearest&&nearDist<v.size*1.15;v.box.visible=show;v.plane.visible=!show;if(show){v.box.updateWorldMatrix(true,false);v.mat.uniforms.uEye.value.copy(camera.position);v.box.worldToLocal(v.mat.uniforms.uEye.value);v.mat.uniforms.uSteps.value=software?24:isTouch?22:36;}}
-    const activeVolume=!!nearest?.box.visible;if(activeVolume!==volumeScale){volumeScale=activeVolume;resize();}canvas.dataset.nebulaRenderer=activeVolume?'volume':'distant';canvas.dataset.renderQuality=software&&activeVolume?'software-adaptive':'native';
+    for(const v of volumes){const show=v===nearest&&nearDist<v.size*1.15;v.box.visible=show;v.plane.visible=!show;if(show){v.box.updateWorldMatrix(true,false);v.mat.uniforms.uEye.value.copy(camera.position);v.box.worldToLocal(v.mat.uniforms.uEye.value);v.mat.uniforms.uSteps.value=software?24:Math.max(18,(isTouch?28:36)-qualityTier*8);}}
+    const activeVolume=!!nearest?.box.visible;if(activeVolume!==volumeScale){volumeScale=activeVolume;resize();}canvas.dataset.nebulaRenderer=activeVolume?'volume':'distant';canvas.dataset.renderQuality=software&&activeVolume?'software-adaptive':qualityTier?'adaptive-'+qualityTier:'native';
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)background.rotation.y+=dt*.0008;
     if(planetObjects.Earth){planetObjects.Earth.rotation.y+=dt*.006;planetObjects.Earth.userData.surfaceShader.uniforms.uCloudOffset.value=(time*.00025)%1;}
     if(planetObjects.Sun)planetObjects.Sun.rotation.y+=dt*.002;
@@ -387,5 +400,5 @@ export async function createUniverseEngine(canvas,onProgress){
     labels.forEach(l=>{const d=l.getWorldPosition(new THREE.Vector3()).distanceTo(camera.position);l.material.opacity=d<12?0:clamp(1-d/400,0,.55);});
     renderer.render(scene,camera);
   };
-  return {scene,camera,renderer,planets,stars,landmarks,planetObjects,landmarkObjects,selectable,positionFor,updateSolarSystem,update,resize,pick,maps,get solarDate(){return solarDate;},setYear(y){year=y;solarDate=updateSolarSystem(y);return solarDate;},get blackHole(){return blackHole;}};
+  return {scene,camera,renderer,planets,stars,landmarks,planetObjects,landmarkObjects,selectable,positionFor,updateSolarSystem,update,resize,pick,maps,sampleFrame,get solarDate(){return solarDate;},setYear(y){year=y;solarDate=updateSolarSystem(y);return solarDate;},get blackHole(){return blackHole;}};
 }

@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/afterlight-qa"
           npm install --prefix "$RUNNER_TEMP/afterlight-qa" --ignore-scripts --no-audit --no-fund impeccable@4.13.2 axe-core@4.10.3 playwright@1.63.0
-          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
       - name: Gate the exact assembled production site
         run: |
           export AF_QA_ROOT="$RUNNER_TEMP/afterlight-qa"
