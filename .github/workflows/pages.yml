@@ -50,6 +50,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Restore validated planetary maps
+        uses: actions/cache@v4
+        with:
+          path: public/universe/maps
+          key: afterlight-planet-maps-v1-${{ hashFiles('scripts/build-planet-maps.sh') }}
       - name: Assemble pinned spatial atlas runtime
         run: bash scripts/build-universe.sh public
       - name: Render original short film
