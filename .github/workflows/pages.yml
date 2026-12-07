@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/laboratory public/genesis public/atlas public/earth
-          cp index.html passage.css passage.js navigation.css nebula.css nebula.js cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
+          cp index.html continuity.css passage.css passage.js navigation.css nebula.css nebula.js cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
           cp laboratory/index.html public/laboratory/
           python3 scripts/prepare-laboratory.py public/laboratory/index.html
           cp genesis/index.html public/genesis/
@@ -79,6 +79,9 @@ jobs:
           retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: public
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

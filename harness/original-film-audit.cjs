@@ -20,7 +20,8 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568]]){
  assert.equal(await p.locator('#sceneBridgeLink').getAttribute('href'),'../universe/?stop=earth');
  const seeks=[];const destinations={7:'carina',15:'tarantula',23:'phantom',31:'deep-field',39:'return'};for(const t of [7,15,23,31,39]){await p.locator('[data-time="'+t+'"]').click();await p.waitForFunction(t=>{const v=document.querySelector('video');return !v.seeking&&Math.abs(v.currentTime-t)<1.3},t,{timeout:10000});await p.waitForFunction(slug=>document.querySelector('#sceneBridgeLink').getAttribute('href')==='../universe/?stop='+slug,destinations[t]);seeks.push(t)}
  await p.locator('#feature').evaluate(v=>v.pause());assert.equal(await p.locator('#feature').evaluate(v=>v.paused),true);
- assert.deepEqual(errors,[]);assert.deepEqual(http,[]);rows.push({width,height,seeks,violations,errors,http});await p.close();
+ await p.goto(base+'?chapter=phantom');assert.equal(await p.locator('#feature').evaluate(v=>v.paused),true);assert.equal(await p.locator('#sceneBridgeLink').getAttribute('href'),'../universe/?stop=phantom');await p.locator('#play').click();await p.waitForFunction(()=>{const v=document.querySelector('video');return !v.paused&&!v.seeking&&v.currentTime>=23&&v.currentTime<25},{},{timeout:20000});await p.goto(base+'?chapter=invalid');assert.equal(await p.locator('#sceneBridgeLink').getAttribute('href'),'../universe/?stop=earth');assert.equal(await p.locator('#feature').evaluate(v=>v.paused),true);
+ assert.deepEqual(errors,[]);assert.deepEqual(http,[]);rows.push({width,height,seeks,contextualEntry:true,violations,errors,http});await p.close();
 }}finally{await b.close()}
 const report={width:v.width,height:v.height,fps:v.r_frame_rate,duration:Number(m.format.duration),bytes:Number(m.format.size),audioChannels:a.channels,completeDecode:true,rows};
 fs.writeFileSync(path.join(out,'original-film-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
