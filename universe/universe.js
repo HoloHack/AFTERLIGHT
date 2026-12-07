@@ -95,6 +95,9 @@ function updateObjectPanel(data,type){
   else if(data.id==='carina'||data.id==='tarantula')instrumentUrl+='#lightmuseum';
   else instrumentUrl+='#deepfield';
   instrument.href=instrumentUrl;instrument.hidden=false;
+  const filmSlug=type==='planet'&&name==='Earth'?'earth':type==='landmark'?new Map([['carina','carina'],['tarantula','tarantula'],['m74','phantom'],['deepfield','deep-field']]).get(data.id):undefined;
+  const filmLink=$('objectFilm');filmLink.hidden=!filmSlug;filmLink.href=filmSlug?'../film/?chapter='+filmSlug:'../film/';
+  $('objectStudy').hidden=!(type==='landmark'&&data.id==='m74');
   const image=$('objectImage'),media=$('objectMedia'),mediaLabel=$('objectMediaLabel');
   let imagePath='',label='OBSERVATION IMAGE';
   if(type==='landmark'&&data.image){imagePath='../assets/'+data.image;label=data.observation||data.label||'TELESCOPE OBSERVATION';}
@@ -150,7 +153,7 @@ function updateStopUI(index,details=true){
   [...$('routeList').children].forEach((b,i)=>b.classList.toggle('active',i===index));
   $('routeList').children[index]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduceMotion.matches?'auto':'smooth'});
   $('tourName').textContent=tourStops[index].caption;
-  if(details){const r=resolveObject(tourStops[index].id);if(r){showObject(r.data,r.type);$('objectIndex').textContent=String(index+1).padStart(2,'0')+' / '+String(tourStops.length).padStart(2,'0');}}
+  if(details){const r=resolveObject(tourStops[index].id);if(r){showObject(r.data,r.type);$('objectIndex').textContent=String(index+1).padStart(2,'0')+' / '+String(tourStops.length).padStart(2,'0');if(index===LAST_STOP&&!$('objectFilm').hidden)$('objectFilm').href='../film/?chapter=return';}}
 }
 function setStop(index,animate=true){
   freeMode=false;tourPlaying=false;cameraTween=null;$('mobileFlight').hidden=true;$('tourPlay').textContent='Play tour';
