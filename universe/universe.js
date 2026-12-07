@@ -336,7 +336,9 @@ async function boot(){
     $('yearRange').value='2026';$('yearLabel').textContent='2026';
     $('loadingScreen').classList.add('is-ready');
     engine.camera.position.copy(cameraStops[0]);engine.camera.lookAt(targetStops[0]);
-    setStop(0,false);$('objectPanel').hidden=true;introVisible=true;$('introPanel').classList.remove('is-hidden');$('introPanel').inert=false;
+    const linkedStops=new Map([['earth',0],['carina',3],['tarantula',4],['phantom',6],['deep-field',7],['return',9]]);
+    const requested=linkedStops.get(new URLSearchParams(location.search).get('stop'));
+    if(requested!==undefined){setStop(requested,false);hideIntro();$('objectPanel').hidden=false;}else{setStop(0,false);$('objectPanel').hidden=true;introVisible=true;$('introPanel').classList.remove('is-hidden');$('introPanel').inert=false;}
     if(isTouch)$('mobileFlight').hidden=true;
     startLoop();
   }catch(error){

@@ -17,7 +17,8 @@ try{for(const [width,height] of [[1440,900],[390,844],[320,568]]){
  const violations=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
  assert.deepEqual(violations,[]);
  await p.locator('#play').click();await p.waitForFunction(()=>{const v=document.querySelector('video');return v.videoWidth===1920&&v.currentTime>.2&&!v.paused},{},{timeout:20000});
- const seeks=[];for(const t of [7,15,23,31,39]){await p.locator('[data-time="'+t+'"]').click();await p.waitForFunction(t=>{const v=document.querySelector('video');return !v.seeking&&Math.abs(v.currentTime-t)<1.3},t,{timeout:10000});seeks.push(t)}
+ assert.equal(await p.locator('#sceneBridgeLink').getAttribute('href'),'../universe/?stop=earth');
+ const seeks=[];const destinations={7:'carina',15:'tarantula',23:'phantom',31:'deep-field',39:'return'};for(const t of [7,15,23,31,39]){await p.locator('[data-time="'+t+'"]').click();await p.waitForFunction(t=>{const v=document.querySelector('video');return !v.seeking&&Math.abs(v.currentTime-t)<1.3},t,{timeout:10000});await p.waitForFunction(slug=>document.querySelector('#sceneBridgeLink').getAttribute('href')==='../universe/?stop='+slug,destinations[t]);seeks.push(t)}
  await p.locator('#feature').evaluate(v=>v.pause());assert.equal(await p.locator('#feature').evaluate(v=>v.paused),true);
  assert.deepEqual(errors,[]);assert.deepEqual(http,[]);rows.push({width,height,seeks,violations,errors,http});await p.close();
 }}finally{await b.close()}

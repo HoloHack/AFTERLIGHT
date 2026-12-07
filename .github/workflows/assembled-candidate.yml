@@ -1,0 +1,68 @@
+name: AFTERLIGHT assembled candidate gate
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install media processing dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Assemble site and local media
+        run: |
+          set -euo pipefail
+          mkdir -p public/laboratory public/genesis public/atlas public/earth
+          cp index.html passage.css passage.js navigation.css nebula.css nebula.js cinema.css cinema.js voyage.js horizon.js horizon-poster.svg media.js favicon.svg robots.txt sitemap.xml public/
+          cp laboratory/index.html public/laboratory/
+          python3 scripts/prepare-laboratory.py public/laboratory/index.html
+          cp genesis/index.html public/genesis/
+          cp atlas/index.html atlas/atlas.css atlas/atlas.js public/atlas/
+          cp earth/index.html earth/earth.css earth/earth.js public/earth/
+          bash scripts/build-media.sh public
+          bash scripts/build-earth.sh public/earth
+          touch public/.nojekyll
+          node --check public/horizon.js
+          node --check public/voyage.js
+          node --check public/cinema.js
+          node --check public/nebula.js
+          node --check public/passage.js
+          test -s public/assets/weic2205b.mp4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble pinned spatial atlas runtime
+        run: bash scripts/build-universe.sh public
+      - name: Render original short film
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-pil fonts-dejavu-core
+          mkdir -p public/film
+          cp film/{index.html,film.css,film.js} public/film/
+          PATH=/usr/bin:$PATH bash scripts/build-original-film.sh public
+      - name: Install pinned browser audit tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/afterlight-qa"
+          npm install --prefix "$RUNNER_TEMP/afterlight-qa" --ignore-scripts --no-audit --no-fund impeccable@4.13.2 axe-core@4.10.3 playwright@1.63.0
+          "$RUNNER_TEMP/afterlight-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Gate the exact assembled production site
+        run: |
+          export AF_QA_ROOT="$RUNNER_TEMP/afterlight-qa"
+          export AF_STAGE="$GITHUB_WORKSPACE/public"
+          export AF_EVIDENCE_DIR="$GITHUB_WORKSPACE/harness-evidence"
+          export IMPECCABLE_BROWSER="$(node -p "require('$AF_QA_ROOT/node_modules/playwright').chromium.executablePath()")"
+          node harness/run.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redesign-evidence
+          path: harness-evidence/
+          retention-days: 7
