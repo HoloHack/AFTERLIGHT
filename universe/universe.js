@@ -95,7 +95,7 @@ function updateObjectPanel(data,type){
   else if(data.id==='carina'||data.id==='tarantula')instrumentUrl+='#lightmuseum';
   else instrumentUrl+='#deepfield';
   instrument.href=instrumentUrl;instrument.hidden=false;
-  const filmSlug=type==='planet'&&name==='Earth'?'earth':type==='landmark'?new Map([['carina','carina'],['tarantula','tarantula'],['phantom','phantom'],['deepfield','deep-field']]).get(data.id):undefined;
+  const filmSlug=type==='planet'&&name==='Earth'?'earth':type==='landmark'?new Map([['carina','carina'],['tarantula','tarantula'],['m74','phantom'],['deepfield','deep-field']]).get(data.id):undefined;
   const filmLink=$('objectFilm');filmLink.hidden=!filmSlug;filmLink.href=filmSlug?'../film/?chapter='+filmSlug:'../film/';
   const image=$('objectImage'),media=$('objectMedia'),mediaLabel=$('objectMediaLabel');
   let imagePath='',label='OBSERVATION IMAGE';
