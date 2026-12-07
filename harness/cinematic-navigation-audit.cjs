@@ -9,7 +9,15 @@ try{
   const ctx=await b.newContext({viewport:{width:960,height:650},reducedMotion,recordVideo:{dir:path.join(out,'navigation-recordings'),size:{width:960,height:650}}});
   await ctx.addInitScript(()=>{
    window.__afReveal={supported:'onpagereveal' in window,seen:false,transition:false,finished:false};
-   addEventListener('pagereveal',e=>{window.__afReveal.seen=true;window.__afReveal.transition=!!e.viewTransition;if(e.viewTransition)e.viewTransition.finished.then(()=>{window.__afReveal.finished=true}).catch(()=>{});});
+   // The browser may legitimately reject a transition's ready promise. Capture
+   // the result instead of manufacturing an unhandled page error in this probe.
+   const track=(e,incoming)=>{const t=e.viewTransition;if(!t)return;
+    t.ready.then(()=>{if(incoming)window.__afReveal.ready=true;},err=>{if(incoming)window.__afReveal.skipped=String(err.message);});
+    t.finished.then(()=>{if(incoming)window.__afReveal.finished=true;},()=>{});
+    t.updateCallbackDone.catch(()=>{});
+   };
+   addEventListener('pageswap',e=>track(e,false));
+   addEventListener('pagereveal',e=>{window.__afReveal.seen=true;window.__afReveal.transition=!!e.viewTransition;track(e,true);});
   });
   const page=await ctx.newPage(),errors=[],http=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)http.push(r.url()+':'+r.status())});
   try{

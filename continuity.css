@@ -1,15 +1,11 @@
-/* A short optical dissolve, progressively enhanced for same-origin navigation.
-   No script interception, no blocking of the destination, no third-party dependency. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: 380ms; }
-  ::view-transition-old(root) { animation: 240ms ease-in both af-depart; }
-  ::view-transition-new(root) { animation: 380ms cubic-bezier(.2,.65,.3,1) both af-arrive; }
-}
+/* Same-origin optical dissolve. Link media excludes this stylesheet for reduced motion. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 380ms; }
+::view-transition-old(root) { animation: 240ms ease-in both af-depart; }
+::view-transition-new(root) { animation: 380ms cubic-bezier(.2,.65,.3,1) both af-arrive; }
 @keyframes af-depart { to { opacity: 0; } }
 @keyframes af-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   ::view-transition-group(*) { animation-duration: 0s; }
   ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
