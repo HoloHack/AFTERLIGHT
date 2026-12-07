@@ -44,10 +44,15 @@ jobs:
       - name: Render original short film
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-numpy python3-pil fonts-dejavu-core
+          sudo apt-get install -y python3-numpy python3-pil python3-opencv fonts-dejavu-core
           mkdir -p public/film
           cp film/{index.html,film.css,film.js} public/film/
           PATH=/usr/bin:$PATH bash scripts/build-original-film.sh public
+      - name: Render original galaxy study
+        run: |
+          /usr/bin/python3 scripts/render-galaxy-study.py public/film/galaxy-study.mp4 --seconds 4 --fps 24
+          ffmpeg -hide_banner -loglevel error -y -ss 2 -i public/film/galaxy-study.mp4 -frames:v 1 -vf scale=1440:-2 -quality 90 public/film/galaxy-study.webp
+          rm -f public/film/galaxy-study-*.jpg
       - name: Install pinned browser audit tools
         run: |
           mkdir -p "$RUNNER_TEMP/afterlight-qa"

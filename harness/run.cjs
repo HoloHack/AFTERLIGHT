@@ -12,6 +12,7 @@ function run(name,cmd,args){const t=Date.now(),r=spawnSync(cmd,args,{cwd:root,en
 run('universe',process.execPath,[path.join(__dirname,'universe-audit.cjs')]);
 run('universe-motion',process.execPath,[path.join(__dirname,'universe-motion.cjs')]);
 run('original-film',process.execPath,[path.join(__dirname,'original-film-audit.cjs')]);
+run('galaxy-study',process.execPath,[path.join(__dirname,'galaxy-study-audit.cjs')]);
 const bin=path.join(process.env.AF_QA_ROOT,'node_modules','.bin','impeccable');run('design-source',bin,['detect','--json','index.html','navigation.css','passage.css']);run('design-rendered',bin,['detect','--json',url]);run('universe-design-source',bin,['detect','--json','universe/index.html','universe/universe.css']);run('film-design-source',bin,['detect','--json','film/index.html','film/film.css']);if(process.env.AF_EXTRA_AUDITS==='1'){
 const lighthouse=path.join(process.env.AF_QA_ROOT,'node_modules','.bin','lighthouse');
 run('lighthouse',lighthouse,[url,'--quiet','--chrome-flags=--headless --no-sandbox','--only-categories=performance,accessibility,best-practices,seo','--output=json','--output-path='+path.join(out,'lighthouse.json')]);
