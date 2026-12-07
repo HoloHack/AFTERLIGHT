@@ -228,3 +228,5 @@ input[type=range]{height:20px;background:transparent;accent-color:var(--gold);ap
 .world-status,.eyebrow,.intro-note,.object-credit,.control-guide span,.loading-screen small{font-size:12px}
 .object-media span{font-size:12px}
 @media(max-width:650px){.world-status{font-size:12px;top:62px}.intro-panel .eyebrow{font-size:12px}.control-guide span{font-size:12px}.object-credit{font-size:12px}}
+
+.object-actions{flex-wrap:wrap;row-gap:8px}.object-actions .film-link{color:var(--gold);text-decoration:underline;text-underline-offset:4px}.object-actions .film-link[hidden]{display:none}
