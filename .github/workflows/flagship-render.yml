@@ -1,0 +1,47 @@
+name: AFTERLIGHT flagship offline render
+on:
+  push:
+    branches: [research/flagship-nebula-render]
+    paths: ['tools/flagship/**', '.github/workflows/flagship-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flagship-nebula-render
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install offline rendering runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-scipy python3-pil python3-numba ffmpeg
+          /usr/bin/python3 -c 'import numpy,scipy,numba,PIL; print(numpy.__version__,scipy.__version__,numba.__version__,PIL.__version__)'
+      - name: Render and verify a short smoke clip
+        run: |
+          /usr/bin/python3 tools/flagship/render_nebula.py output/smoke.mp4 --width 384 --height 216 --steps 24 --frames 8 --fps 24
+          ffmpeg -v error -xerror -i output/smoke.mp4 -f null -
+      - name: Render the original flagship nebula shot
+        run: |
+          /usr/bin/python3 tools/flagship/render_nebula.py output/nebula-flagship.mp4 --width 1920 --height 1080 --steps 80 --frames 144 --fps 24
+          ffprobe -v error -show_streams -show_format -of json output/nebula-flagship.mp4 > output/probe.json
+          /usr/bin/python3 - <<'PY'
+          import json
+          m=json.load(open('output/probe.json'));v=next(s for s in m['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(1920,1080,'24/1',144)
+          assert abs(float(m['format']['duration'])-6)<.05
+          PY
+          ffmpeg -v error -xerror -i output/nebula-flagship.mp4 -f null -
+          echo 'Complete 144-frame decode passed' > output/decode.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flagship-nebula-evidence
+          path: output/
+          retention-days: 7
